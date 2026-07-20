@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>每日金句</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Noto+Serif+SC:wght@400;500;600&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap');
+
+  :root {
+    --bg-deep: #0F1730;
+    --bg-mid: #1B2A4A;
+    --panel: rgba(243, 236, 221, 0.06);
+    --panel-border: rgba(212, 175, 106, 0.25);
+    --gold: #D4AF6A;
+    --gold-soft: rgba(212, 175, 106, 0.55);
+    --ivory: #F3ECDD;
+    --muted: #9FA8C3;
+    --plum: #C1666B;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(212,175,106,0.10), transparent 55%),
+      radial-gradient(ellipse at 90% 110%, rgba(193,102,107,0.10), transparent 55%),
+      linear-gradient(160deg, var(--bg-deep), var(--bg-mid));
+    color: var(--ivory);
+    font-family: 'Noto Sans SC', 'Inter', sans-serif;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+
+  .stage {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .view { display: none; width: 100%; flex-direction: column; align-items: center; gap: 22px; }
+  .view.active { display: flex; }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.32em;
+    color: var(--gold-soft);
+    text-align: center;
+  }
+
+  /* --- 签筒卡片 --- */
+  .slip-wrap {
+    position: relative;
+    width: 100%;
+    perspective: 1200px;
+  }
+
+  .slip {
+    position: relative;
+    width: 100%;
+    min-height: 300px;
+    background: linear-gradient(180deg, rgba(243,236,221,0.05), rgba(243,236,221,0.03));
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 40px 30px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    transform-origin: top center;
+    animation: unfurl 0.55s cubic-bezier(.2,.8,.2,1);
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+
+  .slip::before {
+    content: "";
+    position: absolute;
+    top: -1px; left: -1px; right: -1px;
+    height: 10px;
+    background: linear-gradient(90deg, var(--gold), var(--plum), var(--gold));
+    border-radius: 4px 4px 0 0;
+    opacity: 0.85;
+  }
+
+  @keyframes unfurl {
+    0% { transform: scaleY(0.15); opacity: 0; }
+    60% { transform: scaleY(1.03); opacity: 1; }
+    100% { transform: scaleY(1); opacity: 1; }
+  }
+
+  .slip-mark {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: var(--muted);
+  }
+
+  .message {
+    font-family: 'Noto Serif SC', 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 25px;
+    line-height: 1.6;
+    color: var(--ivory);
+    max-width: 34ch;
+  }
+
+  .reference {
+    font-family: 'Noto Serif SC', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: -10px;
+  }
+  .reference::before { content: "—— "; }
+
+  .color-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.35);
+    flex-shrink: 0;
+  }
+
+  .color-label {
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  .color-label b {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .empty-state {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 30ch;
+  }
+
+  /* --- 按钮 --- */
+  .draw-btn {
+    appearance: none;
+    border: 1px solid var(--gold-soft);
+    background: rgba(212,175,106,0.08);
+    color: var(--gold);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    padding: 13px 30px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+  }
+  .draw-btn:hover { background: rgba(212,175,106,0.16); border-color: var(--gold); }
+  .draw-btn:active { transform: scale(0.97); }
+  .draw-btn:disabled { opacity: 0.5; cursor: default; }
+
+  .footer-row {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+  }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(159,168,195,0.4);
+  }
+  .link-btn:hover { color: var(--ivory); }
+
+  .back-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+  }
+  .back-btn:hover { color: var(--ivory); }
+
+  .page-title {
+    width: 100%;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px;
+    color: var(--ivory);
+    text-align: left;
+  }
+
+  /* --- 编辑面板 --- */
+  .editor {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .editor-title {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--gold-soft);
+  }
+
+  .msg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .msg-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(0,0,0,0.15);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .msg-text-wrap { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+
+  .msg-text {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ivory);
+  }
+
+  .msg-ref {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--muted);
+  }
+  .msg-ref::before { content: "—— "; }
+
+  .del-btn {
+    background: none;
+    border: none;
+    color: var(--plum);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 4px;
+    flex-shrink: 0;
+  }
+  .del-btn:hover { color: #e08388; }
+
+  .row-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .edit-btn {
+    background: none;
+    border: none;
+    color: var(--gold-soft);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .edit-btn:hover { color: var(--gold); }
+
+  .msg-row.editing {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .save-btn {
+    background: var(--gold);
+    color: #1B2A4A;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .save-btn:hover { filter: brightness(1.08); }
+
+  .cancel-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .cancel-btn:hover { color: var(--ivory); border-color: rgba(255,255,255,0.3); }
+
+  .add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .add-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .color-add-row { align-items: center; }
+
+  .color-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .color-input::-webkit-color-swatch-wrapper { padding: 3px; }
+  .color-input::-webkit-color-swatch { border: none; border-radius: 6px; }
+
+  .color-row-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .field-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .add-input {
+    flex: 1;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--ivory);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13.5px;
+    resize: none;
+    width: 100%;
+  }
+  .add-input:focus { outline: none; border-color: var(--gold-soft); }
+
+  .add-btn {
+    background: var(--gold);
+    color: #1B2A4A;
+    border: none;
+    border-radius: 8px;
+    padding: 0 16px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    align-self: flex-end;
+    height: 38px;
+  }
+  .add-btn:hover { filter: brightness(1.08); }
+  .add-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .status {
+    font-size: 12px;
+    color: var(--muted);
+    min-height: 14px;
+  }
+
+  @media (max-width: 420px) {
+    .message { font-size: 21px; }
+    .slip { padding: 32px 20px 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- 首页 -->
+  <div class="view active" id="view-home">
+    <div class="eyebrow">每 日 金 句</div>
+
+    <div class="slip-wrap">
+      <div class="slip" id="slip"></div>
+    </div>
+
+    <button class="draw-btn" id="drawBtn">抽一支签</button>
+
+    <div class="footer-row">
+      <button class="link-btn" id="goMessages">编辑寄语</button>
+      <button class="link-btn" id="goColors">编辑幸运色</button>
+    </div>
+  </div>
+
+  <!-- 寄语编辑页 -->
+  <div class="view" id="view-messages">
+    <div class="back-row"><button class="back-btn" id="backFromMessages">← 返回</button></div>
+    <div class="page-title">我的寄语</div>
+
+    <div class="editor">
+      <div class="editor-title">已保存的寄语</div>
+      <div class="msg-list" id="msgList"></div>
+
+      <div class="add-form">
+        <div class="field-label">寄语内容</div>
+        <textarea class="add-input" id="newMsg" rows="2" placeholder="写下一句积极的话……"></textarea>
+        <div class="field-label">出处（是谁说的，或来自哪里 — 选填）</div>
+        <input type="text" class="add-input" id="newMsgRef" placeholder="例如：奶奶，或某本书">
+        <button class="add-btn" id="addBtn">添加</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+
+  <!-- 幸运色编辑页 -->
+  <div class="view" id="view-colors">
+    <div class="back-row"><button class="back-btn" id="backFromColors">← 返回</button></div>
+    <div class="page-title">我的幸运色</div>
+
+    <div class="editor">
+      <div class="editor-title">已保存的颜色</div>
+      <div class="msg-list" id="colorList"></div>
+
+      <div class="add-form">
+        <div class="add-row color-add-row">
+          <input type="color" class="color-input" id="newColorHex" value="#D4AF6A">
+          <input type="text" class="add-input" id="newColorName" placeholder="颜色名称……">
+        </div>
+        <button class="add-btn" id="addColorBtn">添加</button>
+      </div>
+      <div class="status" id="colorStatus"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const DEFAULT_COLORS = [
+    { name: "琥珀金", hex: "#E3A857" },
+    { name: "海碧玉", hex: "#4E9C8F" },
+    { name: "暮紫", hex: "#C1666B" },
+    { name: "靛夜蓝", hex: "#5A6FA6" },
+    { name: "暖象牙", hex: "#EFE3C8" },
+    { name: "苔绿", hex: "#7C9070" },
+    { name: "铜赭", hex: "#B96B4A" },
+    { name: "藕粉", hex: "#D89EA3" },
+    { name: "石板蓝", hex: "#6C7A9C" },
+    { name: "万寿菊黄", hex: "#E8B84B" },
+    { name: "深青", hex: "#2E6E6A" },
+    { name: "淡丁香", hex: "#A79BC7" }
+  ];
+
+  const DEFAULT_MESSAGES = [
+    { text: "你现在所在的位置，正是迈出下一步最好的起点。", reference: "" },
+    { text: "今天一点点的坚持，比你想象中更有分量。", reference: "" },
+    { text: "今天会有人因为你做的一件小事而微笑。", reference: "" },
+    { text: "你已经熬过了所有难熬的日子，这本身就是一种证明。", reference: "" },
+    { text: "休息不是落后，而是努力的一部分。", reference: "" },
+    { text: "今天藏着一个小小的惊喜，留意一下吧。", reference: "" }
+  ];
+
+  const STORAGE_KEY = 'daily-fortune:messages';
+  const COLOR_STORAGE_KEY = 'daily-fortune:colors';
+  let messages = [];
+  let colors = [];
+  let editingMessageId = null;
+
+  const slipEl = document.getElementById('slip');
+  const drawBtn = document.getElementById('drawBtn');
+  const msgList = document.getElementById('msgList');
+  const newMsgInput = document.getElementById('newMsg');
+  const newMsgRefInput = document.getElementById('newMsgRef');
+  const addBtn = document.getElementById('addBtn');
+  const statusEl = document.getElementById('status');
+  const colorList = document.getElementById('colorList');
+  const newColorHex = document.getElementById('newColorHex');
+  const newColorName = document.getElementById('newColorName');
+  const addColorBtn = document.getElementById('addColorBtn');
+  const colorStatusEl = document.getElementById('colorStatus');
+
+  const views = {
+    home: document.getElementById('view-home'),
+    messages: document.getElementById('view-messages'),
+    colors: document.getElementById('view-colors')
+  };
+
+  function showView(name) {
+    Object.values(views).forEach(v => v.classList.remove('active'));
+    views[name].classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function uid() {
+    return 'm_' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function renderEmpty(missing) {
+    const label = missing === 'colors' ? '幸运色' : '寄语';
+    slipEl.innerHTML = `
+      <div class="slip-mark">还没有${label}</div>
+      <div class="empty-state">先添加一些你自己的${label}，然后再来抽第一支签吧。</div>
+    `;
+  }
+
+  function renderSlip(msgObj, color) {
+    slipEl.innerHTML = `
+      <div class="slip-mark">今日寄语</div>
+      <div class="message">${escapeHtml(msgObj.text)}</div>
+      ${msgObj.reference ? `<div class="reference">${escapeHtml(msgObj.reference)}</div>` : ''}
+      <div class="color-row">
+        <span class="swatch" style="background:${color.hex}"></span>
+        <span class="color-label">幸运色 — <b>${color.name}</b></span>
+      </div>
+    `;
+    const slip = slipEl;
+    slip.style.animation = 'none';
+    void slip.offsetWidth;
+    slip.style.animation = '';
+  }
+
+  function draw() {
+    if (messages.length === 0 || colors.length === 0) {
+      renderEmpty(messages.length === 0 ? 'messages' : 'colors');
+      return;
+    }
+    const msgObj = messages[Math.floor(Math.random() * messages.length)];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    renderSlip(msgObj, color);
+  }
+
+  // --- 寄语 ---
+  function renderMessageEditor() {
+    msgList.innerHTML = '';
+    if (messages.length === 0) {
+      msgList.innerHTML = '<div class="status">还没有保存任何寄语，在下方添加第一条吧。</div>';
+    }
+    messages.forEach(m => {
+      const row = document.createElement('div');
+
+      if (editingMessageId === m.id) {
+        row.className = 'msg-row editing';
+        row.innerHTML = `
+          <div class="field-label">寄语内容</div>
+          <textarea class="add-input edit-text" rows="2">${escapeHtml(m.text)}</textarea>
+          <div class="field-label">出处（选填）</div>
+          <input type="text" class="add-input edit-ref" value="${escapeHtml(m.reference || '')}">
+          <div class="edit-actions">
+            <button class="cancel-btn" data-id="${m.id}" data-action="cancel">取消</button>
+            <button class="save-btn" data-id="${m.id}" data-action="save">保存</button>
+          </div>
+        `;
+        msgList.appendChild(row);
+        row.querySelector('[data-action="save"]').addEventListener('click', () => saveMessageEdit(m.id, row));
+        row.querySelector('[data-action="cancel"]').addEventListener('click', () => {
+          editingMessageId = null;
+          renderMessageEditor();
+        });
+      } else {
+        row.className = 'msg-row';
+        row.innerHTML = `
+          <div class="msg-text-wrap">
+            <div class="msg-text">${escapeHtml(m.text)}</div>
+            ${m.reference ? `<div class="msg-ref">${escapeHtml(m.reference)}</div>` : ''}
+          </div>
+          <div class="row-actions">
+            <button class="edit-btn" data-id="${m.id}" title="编辑">编辑</button>
+            <button class="del-btn" data-id="${m.id}" title="删除">✕</button>
+          </div>
+        `;
+        msgList.appendChild(row);
+        row.querySelector('.edit-btn').addEventListener('click', () => {
+          editingMessageId = m.id;
+          renderMessageEditor();
+        });
+        row.querySelector('.del-btn').addEventListener('click', () => deleteMessage(m.id));
+      }
+    });
+  }
+
+  async function saveMessageEdit(id, row) {
+    const text = row.querySelector('.edit-text').value.trim();
+    const reference = row.querySelector('.edit-ref').value.trim();
+    if (!text) return;
+    const m = messages.find(x => x.id === id);
+    m.text = text;
+    m.reference = reference;
+    editingMessageId = null;
+    renderMessageEditor();
+    await saveMessages();
+  }
+
+  async function saveMessages() {
+    try {
+      const result = await window.storage.set(STORAGE_KEY, JSON.stringify(messages), false);
+      statusEl.textContent = result ? '' : '保存失败，请重试。';
+    } catch (err) {
+      console.error('Storage error:', err);
+      statusEl.textContent = '保存失败，请重试。';
+    }
+  }
+
+  async function addMessage() {
+    const text = newMsgInput.value.trim();
+    const reference = newMsgRefInput.value.trim();
+    if (!text) return;
+    messages.push({ id: uid(), text, reference });
+    newMsgInput.value = '';
+    newMsgRefInput.value = '';
+    renderMessageEditor();
+    await saveMessages();
+  }
+
+  async function deleteMessage(id) {
+    messages = messages.filter(m => m.id !== id);
+    renderMessageEditor();
+    await saveMessages();
+  }
+
+  async function loadMessages() {
+    try {
+      const result = await window.storage.get(STORAGE_KEY);
+      messages = result ? JSON.parse(result.value) : null;
+    } catch (err) {
+      messages = null;
+    }
+    if (!messages) {
+      messages = DEFAULT_MESSAGES.map(m => ({ id: uid(), text: m.text, reference: m.reference }));
+      await saveMessages();
+    } else {
+      messages = messages.map(m => ({ reference: '', ...m }));
+    }
+  }
+
+  // --- 幸运色 ---
+  function renderColorEditor() {
+    colorList.innerHTML = '';
+    if (colors.length === 0) {
+      colorList.innerHTML = '<div class="status">还没有保存任何颜色，在下方添加第一个吧。</div>';
+    }
+    colors.forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'msg-row';
+      row.innerHTML = `
+        <div class="color-row-item">
+          <span class="swatch" style="background:${c.hex}"></span>
+          <span class="msg-text">${escapeHtml(c.name)} <span style="color:var(--muted)">${c.hex}</span></span>
+        </div>
+        <button class="del-btn" data-id="${c.id}" title="删除">✕</button>
+      `;
+      colorList.appendChild(row);
+    });
+    colorList.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', () => deleteColor(btn.dataset.id));
+    });
+  }
+
+  async function saveColors() {
+    try {
+      const result = await window.storage.set(COLOR_STORAGE_KEY, JSON.stringify(colors), false);
+      colorStatusEl.textContent = result ? '' : '保存失败，请重试。';
+    } catch (err) {
+      console.error('Storage error:', err);
+      colorStatusEl.textContent = '保存失败，请重试。';
+    }
+  }
+
+  async function addColor() {
+    const hex = newColorHex.value;
+    const name = newColorName.value.trim();
+    if (!name) return;
+    colors.push({ id: uid(), name, hex });
+    newColorName.value = '';
+    renderColorEditor();
+    await saveColors();
+  }
+
+  async function deleteColor(id) {
+    colors = colors.filter(c => c.id !== id);
+    renderColorEditor();
+    await saveColors();
+  }
+
+  async function loadColors() {
+    try {
+      const result = await window.storage.get(COLOR_STORAGE_KEY);
+      colors = result ? JSON.parse(result.value) : null;
+    } catch (err) {
+      colors = null;
+    }
+    if (!colors) {
+      colors = DEFAULT_COLORS.map(c => ({ id: uid(), name: c.name, hex: c.hex }));
+      await saveColors();
+    }
+  }
+
+  async function init() {
+    await Promise.all([loadMessages(), loadColors()]);
+    draw();
+    renderMessageEditor();
+    renderColorEditor();
+  }
+
+  drawBtn.addEventListener('click', draw);
+  addBtn.addEventListener('click', addMessage);
+  newMsgRefInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addMessage(); }
+  });
+  addColorBtn.addEventListener('click', addColor);
+  newColorName.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addColor(); }
+  });
+
+  document.getElementById('goMessages').addEventListener('click', () => showView('messages'));
+  document.getElementById('goColors').addEventListener('click', () => showView('colors'));
+  document.getElementById('backFromMessages').addEventListener('click', () => {
+    editingMessageId = null;
+    renderMessageEditor();
+    showView('home');
+  });
+  document.getElementById('backFromColors').addEventListener('click', () => showView('home'));
+
+  slipEl.innerHTML = '<div class="slip-mark">加载中……</div>';
+  init();
+</script>
+
+</body>
+</html>
