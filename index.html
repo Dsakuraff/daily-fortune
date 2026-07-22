@@ -414,6 +414,88 @@
   .add-btn:hover { filter: brightness(1.08); }
   .add-btn:disabled { opacity: 0.4; cursor: default; }
 
+  .note-box {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .note-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .note-title {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--gold-soft);
+  }
+
+  .note-date {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .note-input {
+    width: 100%;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--ivory);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15px;
+    line-height: 1.6;
+    resize: none;
+  }
+  .note-input:focus { outline: none; border-color: var(--gold-soft); }
+  .note-input::placeholder { color: rgba(159,168,195,0.6); }
+
+  .note-status {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    min-height: 14px;
+  }
+
+  .note-hint {
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.75;
+  }
+
+  .card-btn {
+    background: rgba(193,102,107,0.10);
+    border-color: rgba(193,102,107,0.5);
+    color: #E3A0A4;
+  }
+  .card-btn:hover { background: rgba(193,102,107,0.18); border-color: #E3A0A4; }
+
+  .card-preview-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  #cardCanvas, #cardImg {
+    width: 100%;
+    max-width: 360px;
+    border-radius: 12px;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+
+  .card-download-btn {
+    text-decoration: none;
+    text-align: center;
+    display: inline-block;
+  }
+
   .status {
     font-size: 12px;
     color: var(--muted);
@@ -450,10 +532,32 @@
 
     <button class="draw-btn" id="drawBtn">抽一支签</button>
 
+    <div class="note-box">
+      <div class="note-header">
+        <div class="note-title">今日随笔</div>
+        <div class="note-date" id="noteDate"></div>
+      </div>
+      <textarea class="note-input" id="noteInput" rows="3" placeholder="写下今天想完成的一件事，或此刻的心情……"></textarea>
+      <div class="note-hint">随笔内容不会被保存，仅用于生成今日的卡片图片</div>
+    </div>
+
+    <button class="draw-btn card-btn" id="generateCardBtn">生成今日幸运签</button>
+
     <div class="footer-row">
       <button class="link-btn" id="goMessages">编辑寄语</button>
       <button class="link-btn" id="goColors">编辑幸运色</button>
     </div>
+  </div>
+
+  <!-- 卡片预览页 -->
+  <div class="view" id="view-card">
+    <div class="back-row"><button class="back-btn" id="backFromCard">← 返回</button></div>
+    <div class="page-title">今日幸运签</div>
+    <div class="card-preview-wrap">
+      <canvas id="cardCanvas"></canvas>
+      <img id="cardImg" alt="今日幸运签卡片" style="display:none;">
+    </div>
+    <a class="draw-btn card-download-btn" id="downloadCardBtn" download="今日幸运签.png">保存图片</a>
   </div>
 
   <!-- 寄语编辑页 -->
@@ -528,6 +632,15 @@
   let messages = [];
   let colors = [];
   let editingMessageId = null;
+  let currentMessageObj = null;
+  let currentColorObj = null;
+
+  const noteInput = document.getElementById('noteInput');
+  const noteDateEl = document.getElementById('noteDate');
+  const generateCardBtn = document.getElementById('generateCardBtn');
+  const cardCanvas = document.getElementById('cardCanvas');
+  const cardImg = document.getElementById('cardImg');
+  const downloadCardBtn = document.getElementById('downloadCardBtn');
 
   const slipEl = document.getElementById('slip');
   const drawBtn = document.getElementById('drawBtn');
@@ -545,7 +658,8 @@
   const views = {
     home: document.getElementById('view-home'),
     messages: document.getElementById('view-messages'),
-    colors: document.getElementById('view-colors')
+    colors: document.getElementById('view-colors'),
+    card: document.getElementById('view-card')
   };
 
   function showView(name) {
@@ -590,12 +704,251 @@
 
   function draw() {
     if (messages.length === 0 || colors.length === 0) {
+      currentMessageObj = null;
+      currentColorObj = null;
       renderEmpty(messages.length === 0 ? 'messages' : 'colors');
       return;
     }
     const msgObj = messages[Math.floor(Math.random() * messages.length)];
     const color = colors[Math.floor(Math.random() * colors.length)];
+    currentMessageObj = msgObj;
+    currentColorObj = color;
     renderSlip(msgObj, color);
+  }
+
+  // --- 今日随笔（不做持久化保存，仅用于生成卡片） ---
+  function todayDisplay() {
+    const d = new Date();
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    return `${d.getMonth() + 1}月${d.getDate()}日 ${weekdays[d.getDay()]}`;
+  }
+
+  function initNoteBox() {
+    noteDateEl.textContent = todayDisplay();
+  }
+
+  // --- 生成卡片图片 ---
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const lines = [];
+    text.split('\n').forEach(paragraph => {
+      if (paragraph === '') { lines.push(''); return; }
+      let line = '';
+      for (const ch of paragraph) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line !== '') {
+          lines.push(line);
+          line = ch;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+    });
+    return lines;
+  }
+
+  function hexToRgb(hex) {
+    const clean = hex.replace('#', '');
+    return {
+      r: parseInt(clean.substring(0, 2), 16),
+      g: parseInt(clean.substring(2, 4), 16),
+      b: parseInt(clean.substring(4, 6), 16)
+    };
+  }
+
+  function contrastTextColor(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+    return luminance > 150 ? '#1B2A4A' : '#F3ECDD';
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function computeCardLayout(W, scale, msgText, reference, noteText) {
+    const measure = document.createElement('canvas').getContext('2d');
+    const f = {
+      title: 19 * scale, date: 15 * scale, label: 12 * scale,
+      msg: 23 * scale, ref: 16 * scale, colorLabel: 16 * scale,
+      note: 20 * scale, noteEmpty: 17 * scale
+    };
+    const gap = (n) => Math.round(n * scale);
+
+    measure.font = `500 ${f.msg}px "Noto Serif SC", serif`;
+    const msgLines = wrapCanvasText(measure, msgText, W - gap(140));
+
+    measure.font = `400 ${f.note}px "Noto Serif SC", serif`;
+    const rawNoteLines = wrapCanvasText(measure, noteText || '今天没有留下随笔', W - gap(200));
+    const maxNoteLines = 5;
+    const noteLines = rawNoteLines.slice(0, maxNoteLines).map((line, i) =>
+      (i === maxNoteLines - 1 && rawNoteLines.length > maxNoteLines) ? line + '……' : line
+    );
+
+    let y = gap(64);
+    y += gap(22); const yTitle = y;
+    y += gap(26); const yDate = y;
+    y += gap(44); const yMsgLabel = y;
+    y += gap(30); const yMsgStart = y;
+    y += (msgLines.length - 1) * gap(38);
+    if (reference) y += gap(34);
+    const yRefLine = y;
+    y += gap(40); const yColor = y;
+    y += gap(34); const yDivider = y;
+    y += gap(30); const yNoteLabel = y;
+
+    const notePadY = gap(18), noteLineHeight = gap(30);
+    const noteBoxW = W - gap(120);
+    const noteBoxH = noteLines.length * noteLineHeight + notePadY * 2;
+    y += gap(20); const yNoteBoxTop = y;
+    y += noteBoxH;
+    y += gap(40);
+
+    return { rawH: y, msgLines, noteLines, f, gap, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColor, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight };
+  }
+
+  async function generateCard() {
+    if (!currentMessageObj || !currentColorObj) {
+      draw();
+      if (!currentMessageObj || !currentColorObj) return;
+    }
+
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    } catch (e) { /* 字体加载失败也继续生成 */ }
+
+    const W = 750;
+    const dpr = 2;
+    const FIXED_H = Math.round(W * 4 / 3); // 3:4 比例
+    const noteText = noteInput.value.trim();
+
+    // 先按原始字号排版，若内容偏短就整体放大字号/间距，让内容尽量撑满画面（留白不超过 1/3）
+    let contentScale = 1;
+    let layout = computeCardLayout(W, contentScale, currentMessageObj.text, currentMessageObj.reference, noteText);
+    const targetFill = FIXED_H * 0.78;
+    if (layout.rawH < targetFill) {
+      contentScale = Math.min(1.8, targetFill / layout.rawH);
+      layout = computeCardLayout(W, contentScale, currentMessageObj.text, currentMessageObj.reference, noteText);
+    }
+
+    let topShift = Math.floor((FIXED_H - layout.rawH) / 2);
+    let H = FIXED_H;
+    if (topShift < 0) { topShift = 0; H = layout.rawH; }
+    else { topShift = Math.min(topShift, Math.floor(FIXED_H / 6)); } // 保证留白总量不超过 1/3
+
+    cardCanvas.width = W * dpr;
+    cardCanvas.height = H * dpr;
+    const ctx = cardCanvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const { f, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColor, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight, msgLines, noteLines } = layout;
+
+    // 背景
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0F1730');
+    bg.addColorStop(1, '#1B2A4A');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 顶部/底部装饰条
+    const goldGrad = ctx.createLinearGradient(0, 0, W, 0);
+    goldGrad.addColorStop(0, '#D4AF6A');
+    goldGrad.addColorStop(0.5, '#C1666B');
+    goldGrad.addColorStop(1, '#D4AF6A');
+    ctx.fillStyle = goldGrad;
+    ctx.fillRect(0, 0, W, 8);
+    ctx.fillRect(0, H - 8, W, 8);
+
+    // 外边框
+    ctx.strokeStyle = 'rgba(212,175,106,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(20, 20, W - 40, H - 40);
+
+    ctx.textAlign = 'center';
+
+    // 标题
+    ctx.fillStyle = 'rgba(212,175,106,0.8)';
+    ctx.font = `600 ${f.title}px "Noto Sans SC", sans-serif`;
+    ctx.fillText('今 日 幸 运 签', W / 2, yTitle + topShift);
+
+    // 日期
+    ctx.fillStyle = '#9FA8C3';
+    ctx.font = `400 ${f.date}px "Noto Sans SC", sans-serif`;
+    ctx.fillText(todayDisplay(), W / 2, yDate + topShift);
+
+    // 今日寄语标签
+    ctx.fillStyle = '#9FA8C3';
+    ctx.font = `400 ${f.label}px "Noto Sans SC", sans-serif`;
+    ctx.fillText('今 日 寄 语', W / 2, yMsgLabel + topShift);
+
+    // 金句正文
+    ctx.fillStyle = '#F3ECDD';
+    ctx.font = `500 ${f.msg}px "Noto Serif SC", serif`;
+    msgLines.forEach((line, i) => ctx.fillText(line, W / 2, yMsgStart + topShift + i * (38 * contentScale)));
+
+    // 出处
+    if (currentMessageObj.reference) {
+      ctx.fillStyle = '#9FA8C3';
+      ctx.font = `italic 400 ${f.ref}px "Noto Serif SC", serif`;
+      ctx.fillText('—— ' + currentMessageObj.reference, W / 2, yRefLine + topShift);
+    }
+
+    // 幸运色
+    ctx.beginPath();
+    ctx.arc(W / 2 - 62 * contentScale, yColor + topShift - 5, 10 * contentScale, 0, Math.PI * 2);
+    ctx.fillStyle = currentColorObj.hex;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#9FA8C3';
+    ctx.font = `400 ${f.colorLabel}px "Noto Sans SC", sans-serif`;
+    ctx.fillText('幸运色 — ' + currentColorObj.name, W / 2 - 44 * contentScale, yColor + topShift);
+    ctx.textAlign = 'center';
+
+    // 分隔线
+    ctx.strokeStyle = 'rgba(212,175,106,0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(90, yDivider + topShift);
+    ctx.lineTo(W - 90, yDivider + topShift);
+    ctx.stroke();
+
+    // 今日随笔标签
+    ctx.fillStyle = 'rgba(212,175,106,0.8)';
+    ctx.font = `600 ${f.label}px "Noto Sans SC", sans-serif`;
+    ctx.fillText('今 日 随 笔', W / 2, yNoteLabel + topShift);
+
+    // 随笔背景框（用抽到的幸运色）
+    drawRoundedRect(ctx, (W - noteBoxW) / 2, yNoteBoxTop + topShift, noteBoxW, noteBoxH, 14);
+    ctx.fillStyle = currentColorObj.hex;
+    ctx.fill();
+
+    const noteTextColor = contrastTextColor(currentColorObj.hex);
+    ctx.fillStyle = noteTextColor;
+    ctx.font = noteText ? `400 ${f.note}px "Noto Serif SC", serif` : `italic 400 ${f.noteEmpty}px "Noto Serif SC", serif`;
+    if (!noteText) ctx.globalAlpha = 0.75;
+    noteLines.forEach((line, i) => {
+      ctx.fillText(line, W / 2, yNoteBoxTop + topShift + notePadY + noteLineHeight * 0.72 + i * noteLineHeight);
+    });
+    ctx.globalAlpha = 1;
+
+    const dataUrl = cardCanvas.toDataURL('image/png');
+    cardImg.src = dataUrl;
+    cardImg.style.display = 'block';
+    cardCanvas.style.display = 'none';
+    downloadCardBtn.href = dataUrl;
+    downloadCardBtn.download = `今日幸运签_${todayDisplay().replace(/\s+/g, '')}.png`;
+
+    showView('card');
   }
 
   // --- 寄语 ---
@@ -765,6 +1118,7 @@
 
   async function init() {
     await Promise.all([loadMessages(), loadColors()]);
+    initNoteBox();
     draw();
     renderMessageEditor();
     renderColorEditor();
@@ -782,6 +1136,8 @@
 
   document.getElementById('goMessages').addEventListener('click', () => showView('messages'));
   document.getElementById('goColors').addEventListener('click', () => showView('colors'));
+  generateCardBtn.addEventListener('click', generateCard);
+  document.getElementById('backFromCard').addEventListener('click', () => showView('home'));
   document.getElementById('backFromMessages').addEventListener('click', () => {
     editingMessageId = null;
     renderMessageEditor();
