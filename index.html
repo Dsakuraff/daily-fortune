@@ -502,6 +502,32 @@
     min-height: 14px;
   }
 
+  .backup-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .backup-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .backup-btn:hover { color: var(--ivory); border-color: rgba(255,255,255,0.3); }
+
+  .backup-hint {
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.75;
+  }
+
   @media (max-width: 420px) {
     .message { font-size: 21px; }
     .slip { padding: 32px 20px 26px; }
@@ -577,6 +603,13 @@
         <button class="add-btn" id="addBtn">添加</button>
       </div>
       <div class="status" id="status"></div>
+
+      <div class="backup-row">
+        <button class="backup-btn" id="exportMsgBtn">导出为 JSON 备份</button>
+        <button class="backup-btn" id="importMsgBtn">从备份导入</button>
+        <input type="file" id="importMsgFile" accept="application/json,.json" style="display:none">
+      </div>
+      <div class="backup-hint">浏览器数据被清除后，可以用导出的备份文件恢复寄语</div>
     </div>
   </div>
 
@@ -597,6 +630,13 @@
         <button class="add-btn" id="addColorBtn">添加</button>
       </div>
       <div class="status" id="colorStatus"></div>
+
+      <div class="backup-row">
+        <button class="backup-btn" id="exportColorBtn">导出为 JSON 备份</button>
+        <button class="backup-btn" id="importColorBtn">从备份导入</button>
+        <input type="file" id="importColorFile" accept="application/json,.json" style="display:none">
+      </div>
+      <div class="backup-hint">浏览器数据被清除后，可以用导出的备份文件恢复颜色</div>
     </div>
   </div>
 
@@ -654,6 +694,12 @@
   const newColorName = document.getElementById('newColorName');
   const addColorBtn = document.getElementById('addColorBtn');
   const colorStatusEl = document.getElementById('colorStatus');
+  const exportMsgBtn = document.getElementById('exportMsgBtn');
+  const importMsgBtn = document.getElementById('importMsgBtn');
+  const importMsgFile = document.getElementById('importMsgFile');
+  const exportColorBtn = document.getElementById('exportColorBtn');
+  const importColorBtn = document.getElementById('importColorBtn');
+  const importColorFile = document.getElementById('importColorFile');
 
   const views = {
     home: document.getElementById('view-home'),
@@ -776,7 +822,7 @@
     const measure = document.createElement('canvas').getContext('2d');
     const f = {
       title: 19 * scale, date: 15 * scale, label: 12 * scale,
-      msg: 23 * scale, ref: 16 * scale, colorLabel: 16 * scale,
+      msg: 28 * scale, ref: 16 * scale, colorLabel: 16 * scale,
       note: 20 * scale, noteEmpty: 17 * scale
     };
     const gap = (n) => Math.round(n * scale);
@@ -831,7 +877,7 @@
     // 先按原始字号排版，若内容偏短就整体放大字号/间距，让内容尽量撑满画面（留白不超过 1/3）
     let contentScale = 1;
     let layout = computeCardLayout(W, contentScale, currentMessageObj.text, currentMessageObj.reference, noteText);
-    const targetFill = FIXED_H * 0.78;
+    const targetFill = FIXED_H * (2 / 3);
     if (layout.rawH < targetFill) {
       contentScale = Math.min(1.8, targetFill / layout.rawH);
       layout = computeCardLayout(W, contentScale, currentMessageObj.text, currentMessageObj.reference, noteText);
@@ -1054,6 +1100,46 @@
     }
   }
 
+  function downloadJson(data, filename) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportMessages() {
+    downloadJson(
+      messages.map(m => ({ text: m.text, reference: m.reference || '' })),
+      `每日金句_寄语备份_${todayDisplay().replace(/\s+/g, '')}.json`
+    );
+  }
+
+  async function importMessagesFromFile(file) {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed)) throw new Error('格式不对');
+      const cleaned = parsed
+        .filter(item => item && typeof item.text === 'string' && item.text.trim())
+        .map(item => ({ id: uid(), text: item.text.trim(), reference: (item.reference || '').trim() }));
+      if (cleaned.length === 0) throw new Error('没有可导入的内容');
+
+      const replace = confirm(`在备份文件中找到 ${cleaned.length} 条寄语。\n\n点"确定"将替换当前所有寄语，点"取消"将追加到现有寄语后面。`);
+      messages = replace ? cleaned : messages.concat(cleaned);
+      renderMessageEditor();
+      await saveMessages();
+      statusEl.textContent = `已导入 ${cleaned.length} 条寄语`;
+    } catch (err) {
+      console.error(err);
+      statusEl.textContent = '导入失败，请确认文件是本应用导出的 JSON 备份';
+    }
+  }
+
   // --- 幸运色 ---
   function renderColorEditor() {
     colorList.innerHTML = '';
@@ -1116,6 +1202,34 @@
     }
   }
 
+  function exportColors() {
+    downloadJson(
+      colors.map(c => ({ name: c.name, hex: c.hex })),
+      `每日金句_幸运色备份_${todayDisplay().replace(/\s+/g, '')}.json`
+    );
+  }
+
+  async function importColorsFromFile(file) {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed)) throw new Error('格式不对');
+      const cleaned = parsed
+        .filter(item => item && typeof item.name === 'string' && typeof item.hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(item.hex))
+        .map(item => ({ id: uid(), name: item.name.trim(), hex: item.hex }));
+      if (cleaned.length === 0) throw new Error('没有可导入的内容');
+
+      const replace = confirm(`在备份文件中找到 ${cleaned.length} 个颜色。\n\n点"确定"将替换当前所有颜色，点"取消"将追加到现有颜色后面。`);
+      colors = replace ? cleaned : colors.concat(cleaned);
+      renderColorEditor();
+      await saveColors();
+      colorStatusEl.textContent = `已导入 ${cleaned.length} 个颜色`;
+    } catch (err) {
+      console.error(err);
+      colorStatusEl.textContent = '导入失败，请确认文件是本应用导出的 JSON 备份';
+    }
+  }
+
   async function init() {
     await Promise.all([loadMessages(), loadColors()]);
     initNoteBox();
@@ -1132,6 +1246,20 @@
   addColorBtn.addEventListener('click', addColor);
   newColorName.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); addColor(); }
+  });
+
+  exportMsgBtn.addEventListener('click', exportMessages);
+  importMsgBtn.addEventListener('click', () => importMsgFile.click());
+  importMsgFile.addEventListener('change', () => {
+    if (importMsgFile.files[0]) importMessagesFromFile(importMsgFile.files[0]);
+    importMsgFile.value = '';
+  });
+
+  exportColorBtn.addEventListener('click', exportColors);
+  importColorBtn.addEventListener('click', () => importColorFile.click());
+  importColorFile.addEventListener('change', () => {
+    if (importColorFile.files[0]) importColorsFromFile(importColorFile.files[0]);
+    importColorFile.value = '';
   });
 
   document.getElementById('goMessages').addEventListener('click', () => showView('messages'));
