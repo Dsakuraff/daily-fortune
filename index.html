@@ -470,6 +470,123 @@
     opacity: 0.75;
   }
 
+  /* --- 金句一览 --- */
+  .browse-count {
+    width: 100%;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--gold-soft);
+    margin-top: -12px;
+  }
+
+  .browse-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .browse-item {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .browse-msg {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--ivory);
+  }
+
+  .browse-ref {
+    font-family: 'Noto Serif SC', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .browse-ref::before { content: "—— "; }
+
+  /* --- 抽签页：三选一 --- */
+  .pick-stage {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .pick-stage .slip { gap: 18px; justify-content: center; }
+
+  .pick-heading {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 19px;
+    color: var(--ivory);
+    text-align: center;
+    margin-bottom: 2px;
+  }
+
+  .pick-option {
+    width: 100%;
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-left: 5px solid var(--gold);
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    color: var(--ivory);
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+    animation: pickIn 0.45s cubic-bezier(.2,.8,.2,1) forwards;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  }
+  .pick-option:active { transform: scale(0.99); }
+  .pick-option.selected {
+    background: rgba(212,175,106,0.13);
+    border-top-color: var(--gold);
+    border-right-color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  @keyframes pickIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .pick-msg {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .pick-ref {
+    font-family: 'Noto Serif SC', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .pick-ref::before { content: "—— "; }
+
+  .pick-color {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .pick-color .swatch { width: 16px; height: 16px; }
+  .pick-color b { color: var(--gold); font-weight: 600; }
+
+  .pick-confirm { margin-top: 4px; }
+
   .card-btn {
     background: rgba(193,102,107,0.10);
     border-color: rgba(193,102,107,0.5);
@@ -548,7 +665,20 @@
 
 <div class="stage">
 
-  <!-- 首页 -->
+  <!-- 抽签页（每天第一次打开时显示） -->
+  <div class="view" id="view-pick">
+    <div class="eyebrow">每 日 金 句</div>
+
+    <div class="pick-stage" id="pickStage"></div>
+
+    <div class="footer-row">
+      <button class="link-btn" data-go="browse">金句一览</button>
+      <button class="link-btn" data-go="messages">编辑寄语</button>
+      <button class="link-btn" data-go="colors">编辑幸运色</button>
+    </div>
+  </div>
+
+  <!-- 首页（已选定今日金句） -->
   <div class="view active" id="view-home">
     <div class="eyebrow">每 日 金 句</div>
 
@@ -556,7 +686,7 @@
       <div class="slip" id="slip"></div>
     </div>
 
-    <button class="draw-btn" id="drawBtn">抽一支签</button>
+    <div class="note-hint" style="text-align:center;">今天的签已选定，明天凌晨 4 点后可以再抽一次</div>
 
     <div class="note-box">
       <div class="note-header">
@@ -570,9 +700,19 @@
     <button class="draw-btn card-btn" id="generateCardBtn">生成今日幸运签</button>
 
     <div class="footer-row">
-      <button class="link-btn" id="goMessages">编辑寄语</button>
-      <button class="link-btn" id="goColors">编辑幸运色</button>
+      <button class="link-btn" data-go="browse">金句一览</button>
+      <button class="link-btn" data-go="messages">编辑寄语</button>
+      <button class="link-btn" data-go="colors">编辑幸运色</button>
     </div>
+  </div>
+
+  <!-- 金句一览页（只读浏览） -->
+  <div class="view" id="view-browse">
+    <div class="back-row"><button class="back-btn" id="backFromBrowse">← 返回</button></div>
+    <div class="page-title">金句一览</div>
+    <div class="browse-count" id="browseCount"></div>
+    <div class="browse-list" id="browseList"></div>
+    <button class="link-btn" data-go="messages">去编辑寄语</button>
   </div>
 
   <!-- 卡片预览页 -->
@@ -683,7 +823,7 @@
   const downloadCardBtn = document.getElementById('downloadCardBtn');
 
   const slipEl = document.getElementById('slip');
-  const drawBtn = document.getElementById('drawBtn');
+  const pickStage = document.getElementById('pickStage');
   const msgList = document.getElementById('msgList');
   const newMsgInput = document.getElementById('newMsg');
   const newMsgRefInput = document.getElementById('newMsgRef');
@@ -702,13 +842,34 @@
   const importColorFile = document.getElementById('importColorFile');
 
   const views = {
+    pick: document.getElementById('view-pick'),
     home: document.getElementById('view-home'),
     messages: document.getElementById('view-messages'),
     colors: document.getElementById('view-colors'),
+    browse: document.getElementById('view-browse'),
     card: document.getElementById('view-card')
   };
+  let currentView = 'home';
+
+  function renderBrowse() {
+    const listEl = document.getElementById('browseList');
+    const countEl = document.getElementById('browseCount');
+    countEl.textContent = messages.length ? `共 ${messages.length} 条` : '';
+    if (messages.length === 0) {
+      listEl.innerHTML = '<div class="status">还没有保存任何寄语，去"编辑寄语"添加第一条吧。</div>';
+      return;
+    }
+    listEl.innerHTML = messages.map(m => `
+      <div class="browse-item">
+        <div class="browse-msg">${escapeHtml(m.text)}</div>
+        ${m.reference ? `<div class="browse-ref">${escapeHtml(m.reference)}</div>` : ''}
+      </div>
+    `).join('');
+  }
 
   function showView(name) {
+    currentView = name;
+    if (name === 'browse') renderBrowse();
     Object.values(views).forEach(v => v.classList.remove('active'));
     views[name].classList.add('active');
     window.scrollTo(0, 0);
@@ -748,23 +909,160 @@
     slip.style.animation = '';
   }
 
-  function draw() {
+  // --- 每日抽签：每天只能抽一次，凌晨 4 点刷新 ---
+  const DAY_STORAGE_KEY = 'daily-fortune:daily';
+  const DAY_RESET_HOUR = 4;
+  let daily = null;      // { day, chosen: 序号或 null, candidates: [{ text, reference, colorName, colorHex }] }
+  let pickedIdx = null;  // 已点选但还没确认的那一项
+  let loadedDay = null;
+
+  // 把时间往前拨 4 小时，这样凌晨 0–4 点仍算“前一天”
+  function logicalNow() {
+    return new Date(Date.now() - DAY_RESET_HOUR * 60 * 60 * 1000);
+  }
+
+  function dayKey() {
+    const d = logicalNow();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function loadDaily() {
+    loadedDay = dayKey();
+    try {
+      const raw = localStorage.getItem(DAY_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      daily = (parsed && parsed.day === loadedDay && Array.isArray(parsed.candidates)) ? parsed : null;
+    } catch (err) {
+      daily = null;
+    }
+    pickedIdx = null;
+  }
+
+  function saveDaily() {
+    try {
+      localStorage.setItem(DAY_STORAGE_KEY, JSON.stringify(daily));
+    } catch (err) {
+      console.error('Storage error:', err);
+    }
+  }
+
+  function sample(arr, n) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a.slice(0, n);
+  }
+
+  // 随机抽出最多 3 句寄语和 3 个颜色，一一配对；抽出的结果会存下来，刷新页面也不会重抽
+  function drawCandidates() {
+    if (messages.length === 0 || colors.length === 0) return;
+    const msgs = sample(messages, Math.min(3, messages.length));
+    const cols = sample(colors, Math.min(3, colors.length));
+    daily = {
+      day: dayKey(),
+      chosen: null,
+      candidates: msgs.map((m, i) => {
+        const c = cols[i % cols.length];
+        return { text: m.text, reference: m.reference || '', colorName: c.name, colorHex: c.hex };
+      })
+    };
+    pickedIdx = null;
+    saveDaily();
+    renderPick();
+  }
+
+  function confirmPick() {
+    if (!daily || pickedIdx === null) return;
+    daily.chosen = pickedIdx;
+    saveDaily();
+    enterMain();
+  }
+
+  function renderPick() {
     if (messages.length === 0 || colors.length === 0) {
-      currentMessageObj = null;
-      currentColorObj = null;
-      renderEmpty(messages.length === 0 ? 'messages' : 'colors');
+      const label = messages.length === 0 ? '寄语' : '幸运色';
+      pickStage.innerHTML = `
+        <div class="slip">
+          <div class="slip-mark">还没有${label}</div>
+          <div class="empty-state">先添加一些你自己的${label}，然后再来抽签吧。</div>
+        </div>
+      `;
       return;
     }
-    const msgObj = messages[Math.floor(Math.random() * messages.length)];
-    const color = colors[Math.floor(Math.random() * colors.length)];
-    currentMessageObj = msgObj;
-    currentColorObj = color;
-    renderSlip(msgObj, color);
+
+    if (!daily) {
+      pickStage.innerHTML = `
+        <div class="slip">
+          <div class="slip-mark">今日签筒</div>
+          <div class="message">抽一支签，从三句话里选一句今天想带走的。</div>
+          <button class="draw-btn" id="drawBtn">抽签</button>
+          <div class="note-hint">每天只能抽一次，凌晨 4 点刷新</div>
+        </div>
+      `;
+      document.getElementById('drawBtn').addEventListener('click', drawCandidates);
+      return;
+    }
+
+    const options = daily.candidates.map((c, i) => `
+      <button class="pick-option${pickedIdx === i ? ' selected' : ''}" data-idx="${i}" style="border-left-color:${c.colorHex}; animation-delay:${i * 0.1}s">
+        <div class="pick-msg">${escapeHtml(c.text)}</div>
+        ${c.reference ? `<div class="pick-ref">${escapeHtml(c.reference)}</div>` : ''}
+        <div class="pick-color">
+          <span class="swatch" style="background:${c.colorHex}"></span>
+          <span>幸运色 — <b>${escapeHtml(c.colorName)}</b></span>
+        </div>
+      </button>
+    `).join('');
+
+    pickStage.innerHTML = `
+      <div class="pick-heading">选一句今天想带走的话</div>
+      ${options}
+      <button class="draw-btn pick-confirm" id="confirmPickBtn" ${pickedIdx === null ? 'disabled' : ''}>就选这一句</button>
+      <div class="note-hint">选定后今天不能再更换</div>
+    `;
+
+    const confirmBtn = document.getElementById('confirmPickBtn');
+    pickStage.querySelectorAll('.pick-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pickedIdx = Number(btn.dataset.idx);
+        pickStage.querySelectorAll('.pick-option').forEach(b => b.classList.toggle('selected', b === btn));
+        confirmBtn.disabled = false;
+      });
+    });
+    confirmBtn.addEventListener('click', confirmPick);
+  }
+
+  // 已选定 → 显示金句页；还没选定 → 显示抽签页
+  function enterMain() {
+    const chosen = daily && daily.chosen !== null ? daily.candidates[daily.chosen] : null;
+    if (chosen) {
+      currentMessageObj = { text: chosen.text, reference: chosen.reference };
+      currentColorObj = { name: chosen.colorName, hex: chosen.colorHex };
+      renderSlip(currentMessageObj, currentColorObj);
+      showView('home');
+    } else {
+      if (daily && daily.chosen !== null) daily = null; // 存档异常时当作还没抽
+      currentMessageObj = null;
+      currentColorObj = null;
+      renderPick();
+      showView('pick');
+    }
+  }
+
+  // 过了凌晨 4 点：清空昨天的抽签结果和随笔，回到抽签页
+  function checkNewDay() {
+    if (dayKey() === loadedDay) return;
+    loadDaily();
+    noteInput.value = '';
+    initNoteBox();
+    if (['pick', 'home', 'card'].includes(currentView)) enterMain();
   }
 
   // --- 今日随笔（不做持久化保存，仅用于生成卡片） ---
   function todayDisplay() {
-    const d = new Date();
+    const d = logicalNow();
     const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
     return `${d.getMonth() + 1}月${d.getDate()}日 ${weekdays[d.getDay()]}`;
   }
@@ -861,8 +1159,8 @@
 
   async function generateCard() {
     if (!currentMessageObj || !currentColorObj) {
-      draw();
-      if (!currentMessageObj || !currentColorObj) return;
+      enterMain();
+      return;
     }
 
     try {
@@ -1233,12 +1531,12 @@
   async function init() {
     await Promise.all([loadMessages(), loadColors()]);
     initNoteBox();
-    draw();
+    loadDaily();
     renderMessageEditor();
     renderColorEditor();
+    enterMain();
   }
 
-  drawBtn.addEventListener('click', draw);
   addBtn.addEventListener('click', addMessage);
   newMsgRefInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); addMessage(); }
@@ -1262,16 +1560,22 @@
     importColorFile.value = '';
   });
 
-  document.getElementById('goMessages').addEventListener('click', () => showView('messages'));
-  document.getElementById('goColors').addEventListener('click', () => showView('colors'));
+  document.querySelectorAll('[data-go]').forEach(btn => {
+    btn.addEventListener('click', () => showView(btn.dataset.go));
+  });
   generateCardBtn.addEventListener('click', generateCard);
   document.getElementById('backFromCard').addEventListener('click', () => showView('home'));
   document.getElementById('backFromMessages').addEventListener('click', () => {
     editingMessageId = null;
     renderMessageEditor();
-    showView('home');
+    enterMain();
   });
-  document.getElementById('backFromColors').addEventListener('click', () => showView('home'));
+  document.getElementById('backFromColors').addEventListener('click', enterMain);
+  document.getElementById('backFromBrowse').addEventListener('click', enterMain);
+
+  // 页面一直开着、或手机从后台切回来时，检查是否已经过了凌晨 4 点
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewDay(); });
+  setInterval(checkNewDay, 60 * 1000);
 
   slipEl.innerHTML = '<div class="slip-mark">加载中……</div>';
   init();
