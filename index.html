@@ -3,21 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0F1730">
+<meta name="theme-color" content="#DDF2FF">
 <title>每日金句</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Noto+Serif+SC:wght@400;500;600&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap');
 
   :root {
-    --bg-deep: #0F1730;
-    --bg-mid: #1B2A4A;
-    --panel: rgba(243, 236, 221, 0.06);
-    --panel-border: rgba(212, 175, 106, 0.25);
-    --gold: #D4AF6A;
-    --gold-soft: rgba(212, 175, 106, 0.55);
-    --ivory: #F3ECDD;
-    --muted: #9FA8C3;
-    --plum: #C1666B;
+    --bg-top: #DDF2FF;        /* 晴空 */
+    --bg-bottom: #FFF3C9;     /* 晨光 */
+    --panel: rgba(255, 255, 255, 0.78);
+    --panel-border: rgba(229, 142, 0, 0.38);
+    --sun: #FFB627;           /* 主按钮、填充 */
+    --sun-deep: #E58E00;      /* 描边、强调线 */
+    --sun-ink: #8A5200;       /* 浅底上的强调文字（对比度够） */
+    --ink: #1E2B4F;           /* 正文 */
+    --muted: #5A6788;
+    --coral: #FF6B5E;
+    --coral-ink: #C23B2E;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,10 +30,10 @@
     margin: 0;
     min-height: 100vh;
     background:
-      radial-gradient(ellipse at 20% -10%, rgba(212,175,106,0.10), transparent 55%),
-      radial-gradient(ellipse at 90% 110%, rgba(193,102,107,0.10), transparent 55%),
-      linear-gradient(160deg, var(--bg-deep), var(--bg-mid));
-    color: var(--ivory);
+      radial-gradient(ellipse at 15% -8%, rgba(255,214,90,0.45), transparent 55%),
+      radial-gradient(ellipse at 90% 110%, rgba(255,150,130,0.22), transparent 55%),
+      linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+    color: var(--ink);
     font-family: 'Noto Sans SC', 'Inter', sans-serif;
     display: flex;
     align-items: flex-start;
@@ -58,7 +60,7 @@
   .eyebrow {
     font-size: 12px;
     letter-spacing: 0.32em;
-    color: var(--gold-soft);
+    color: var(--sun-ink);
     text-align: center;
   }
 
@@ -73,7 +75,7 @@
     position: relative;
     width: 100%;
     min-height: 300px;
-    background: linear-gradient(180deg, rgba(243,236,221,0.05), rgba(243,236,221,0.03));
+    background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,255,255,0.78));
     border: 1px solid var(--panel-border);
     border-radius: 4px;
     padding: 40px 30px 32px;
@@ -84,7 +86,7 @@
     gap: 20px;
     transform-origin: top center;
     animation: unfurl 0.55s cubic-bezier(.2,.8,.2,1);
-    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6);
+    box-shadow: 0 26px 50px -28px rgba(30,43,79,0.38);
   }
 
   .slip::before {
@@ -92,7 +94,7 @@
     position: absolute;
     top: -1px; left: -1px; right: -1px;
     height: 10px;
-    background: linear-gradient(90deg, var(--gold), var(--plum), var(--gold));
+    background: linear-gradient(90deg, var(--sun), var(--coral), var(--sun));
     border-radius: 4px 4px 0 0;
     opacity: 0.85;
   }
@@ -114,7 +116,7 @@
     font-weight: 500;
     font-size: 25px;
     line-height: 1.6;
-    color: var(--ivory);
+    color: var(--ink);
     max-width: 34ch;
   }
 
@@ -127,30 +129,68 @@
   }
   .reference::before { content: "—— "; }
 
-  .color-row {
+  /* --- 今日幸运色：整页染色 + 大色块横幅 --- */
+  body.has-lucky {
+    background:
+      radial-gradient(ellipse 130% 62% at 50% -10%, rgba(var(--lucky-rgb), 0.24), transparent 70%),
+      radial-gradient(ellipse 100% 48% at 50% 115%, rgba(var(--lucky-rgb), 0.14), transparent 70%),
+      linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+  }
+
+  body.has-lucky .slip {
+    border-color: rgba(var(--lucky-rgb), 0.65);
+    box-shadow:
+      0 30px 60px -30px rgba(var(--lucky-rgb), 0.55),
+      0 0 0 1px rgba(var(--lucky-rgb), 0.18);
+  }
+
+  body.has-lucky .slip::before {
+    height: 12px;
+    background: var(--lucky);
+    opacity: 1;
+  }
+
+  .lucky-banner {
+    width: 100%;
+    border: 1px solid rgba(30,43,79,0.10);
+    border-radius: 10px;
+    padding: 18px 16px 16px;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 10px;
-    margin-top: 4px;
+    gap: 4px;
+    box-shadow:
+      0 12px 32px -14px rgba(var(--lucky-rgb), 0.8),
+      inset 0 1px 0 rgba(255,255,255,0.28);
+  }
+
+  .lucky-banner-label {
+    font-size: 11px;
+    letter-spacing: 0.32em;
+    opacity: 0.82;
+  }
+
+  .lucky-banner-name {
+    font-family: 'Noto Serif SC', 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
+  }
+
+  .lucky-banner-tip {
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    opacity: 0.88;
+    margin-top: 2px;
   }
 
   .swatch {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.35);
+    border: 1px solid rgba(30,43,79,0.25);
     flex-shrink: 0;
-  }
-
-  .color-label {
-    font-size: 13px;
-    letter-spacing: 0.02em;
-    color: var(--muted);
-  }
-
-  .color-label b {
-    color: var(--gold);
-    font-weight: 600;
   }
 
   .empty-state {
@@ -163,9 +203,10 @@
   /* --- 按钮 --- */
   .draw-btn {
     appearance: none;
-    border: 1px solid var(--gold-soft);
-    background: rgba(212,175,106,0.08);
-    color: var(--gold);
+    border: 1px solid var(--sun-deep);
+    background: var(--sun);
+    color: #3A2600;
+    box-shadow: 0 10px 22px -12px rgba(229,142,0,0.8), inset 0 1px 0 rgba(255,255,255,0.45);
     font-family: 'Noto Sans SC', sans-serif;
     font-size: 14px;
     letter-spacing: 0.12em;
@@ -175,7 +216,7 @@
     cursor: pointer;
     transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
   }
-  .draw-btn:hover { background: rgba(212,175,106,0.16); border-color: var(--gold); }
+  .draw-btn:hover { filter: brightness(1.06); }
   .draw-btn:active { transform: scale(0.97); }
   .draw-btn:disabled { opacity: 0.5; cursor: default; }
 
@@ -195,9 +236,9 @@
     cursor: pointer;
     text-decoration: underline;
     text-underline-offset: 3px;
-    text-decoration-color: rgba(159,168,195,0.4);
+    text-decoration-color: rgba(90,103,136,0.45);
   }
-  .link-btn:hover { color: var(--ivory); }
+  .link-btn:hover { color: var(--ink); }
 
   .back-row {
     width: 100%;
@@ -217,13 +258,13 @@
     gap: 6px;
     padding: 4px 0;
   }
-  .back-btn:hover { color: var(--ivory); }
+  .back-btn:hover { color: var(--ink); }
 
   .page-title {
     width: 100%;
     font-family: 'Noto Serif SC', serif;
     font-size: 22px;
-    color: var(--ivory);
+    color: var(--ink);
     text-align: left;
   }
 
@@ -242,7 +283,7 @@
   .editor-title {
     font-size: 12px;
     letter-spacing: 0.18em;
-    color: var(--gold-soft);
+    color: var(--sun-ink);
   }
 
   .msg-list {
@@ -257,8 +298,8 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    background: rgba(0,0,0,0.15);
-    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(30,43,79,0.04);
+    border: 1px solid rgba(30,43,79,0.10);
     border-radius: 8px;
     padding: 10px 12px;
   }
@@ -268,7 +309,7 @@
   .msg-text {
     font-size: 13.5px;
     line-height: 1.6;
-    color: var(--ivory);
+    color: var(--ink);
   }
 
   .msg-ref {
@@ -281,14 +322,14 @@
   .del-btn {
     background: none;
     border: none;
-    color: var(--plum);
+    color: var(--coral-ink);
     font-size: 16px;
     line-height: 1;
     cursor: pointer;
     padding: 2px 4px;
     flex-shrink: 0;
   }
-  .del-btn:hover { color: #e08388; }
+  .del-btn:hover { color: #8F2417; }
 
   .row-actions {
     display: flex;
@@ -300,12 +341,12 @@
   .edit-btn {
     background: none;
     border: none;
-    color: var(--gold-soft);
+    color: var(--sun-ink);
     font-size: 13px;
     cursor: pointer;
     padding: 2px 4px;
   }
-  .edit-btn:hover { color: var(--gold); }
+  .edit-btn:hover { color: var(--ink); }
 
   .msg-row.editing {
     flex-direction: column;
@@ -320,8 +361,8 @@
   }
 
   .save-btn {
-    background: var(--gold);
-    color: #1B2A4A;
+    background: var(--sun);
+    color: var(--ink);
     border: none;
     border-radius: 6px;
     padding: 6px 14px;
@@ -334,7 +375,7 @@
 
   .cancel-btn {
     background: none;
-    border: 1px solid rgba(255,255,255,0.15);
+    border: 1px solid rgba(30,43,79,0.22);
     color: var(--muted);
     border-radius: 6px;
     padding: 6px 14px;
@@ -342,7 +383,7 @@
     font-size: 12.5px;
     cursor: pointer;
   }
-  .cancel-btn:hover { color: var(--ivory); border-color: rgba(255,255,255,0.3); }
+  .cancel-btn:hover { color: var(--ink); border-color: rgba(30,43,79,0.4); }
 
   .add-form {
     display: flex;
@@ -363,7 +404,7 @@
     width: 38px;
     height: 38px;
     padding: 0;
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid rgba(30,43,79,0.2);
     border-radius: 8px;
     background: none;
     cursor: pointer;
@@ -386,21 +427,21 @@
 
   .add-input {
     flex: 1;
-    background: rgba(0,0,0,0.2);
-    border: 1px solid rgba(255,255,255,0.12);
+    background: #ffffff;
+    border: 1px solid rgba(30,43,79,0.2);
     border-radius: 8px;
     padding: 10px 12px;
-    color: var(--ivory);
+    color: var(--ink);
     font-family: 'Noto Sans SC', sans-serif;
     font-size: 13.5px;
     resize: none;
     width: 100%;
   }
-  .add-input:focus { outline: none; border-color: var(--gold-soft); }
+  .add-input:focus { outline: none; border-color: var(--sun-deep); }
 
   .add-btn {
-    background: var(--gold);
-    color: #1B2A4A;
+    background: var(--sun);
+    color: var(--ink);
     border: none;
     border-radius: 8px;
     padding: 0 16px;
@@ -434,7 +475,7 @@
   .note-title {
     font-size: 12px;
     letter-spacing: 0.18em;
-    color: var(--gold-soft);
+    color: var(--sun-ink);
   }
 
   .note-date {
@@ -444,18 +485,18 @@
 
   .note-input {
     width: 100%;
-    background: rgba(0,0,0,0.2);
-    border: 1px solid rgba(255,255,255,0.12);
+    background: #ffffff;
+    border: 1px solid rgba(30,43,79,0.2);
     border-radius: 8px;
     padding: 12px 14px;
-    color: var(--ivory);
+    color: var(--ink);
     font-family: 'Noto Serif SC', serif;
     font-size: 15px;
     line-height: 1.6;
     resize: none;
   }
-  .note-input:focus { outline: none; border-color: var(--gold-soft); }
-  .note-input::placeholder { color: rgba(159,168,195,0.6); }
+  .note-input:focus { outline: none; border-color: var(--sun-deep); }
+  .note-input::placeholder { color: rgba(90,103,136,0.7); }
 
   .note-status {
     font-size: 11px;
@@ -475,7 +516,7 @@
     width: 100%;
     font-size: 12px;
     letter-spacing: 0.08em;
-    color: var(--gold-soft);
+    color: var(--sun-ink);
     margin-top: -12px;
   }
 
@@ -500,7 +541,7 @@
     font-family: 'Noto Serif SC', serif;
     font-size: 17px;
     line-height: 1.65;
-    color: var(--ivory);
+    color: var(--ink);
   }
 
   .browse-ref {
@@ -525,21 +566,23 @@
   .pick-heading {
     font-family: 'Noto Serif SC', serif;
     font-size: 19px;
-    color: var(--ivory);
+    color: var(--ink);
     text-align: center;
     margin-bottom: 2px;
   }
 
   .pick-option {
+    --opt: var(--sun-deep);
+    --opt-rgb: 229,142,0;
     width: 100%;
     text-align: left;
-    background: var(--panel);
+    background: linear-gradient(90deg, rgba(var(--opt-rgb), 0.20), var(--panel) 65%);
     border: 1px solid var(--panel-border);
-    border-left: 5px solid var(--gold);
+    border-left: 9px solid var(--opt);
     border-radius: 12px;
     padding: 16px 18px;
     cursor: pointer;
-    color: var(--ivory);
+    color: var(--ink);
     font-family: inherit;
     display: flex;
     flex-direction: column;
@@ -550,10 +593,11 @@
   }
   .pick-option:active { transform: scale(0.99); }
   .pick-option.selected {
-    background: rgba(212,175,106,0.13);
-    border-top-color: var(--gold);
-    border-right-color: var(--gold);
-    border-bottom-color: var(--gold);
+    background: linear-gradient(90deg, rgba(var(--opt-rgb), 0.34), rgba(var(--opt-rgb), 0.10) 80%);
+    border-top-color: var(--opt);
+    border-right-color: var(--opt);
+    border-bottom-color: var(--opt);
+    box-shadow: 0 14px 34px -16px rgba(var(--opt-rgb), 0.85);
   }
 
   @keyframes pickIn {
@@ -575,24 +619,25 @@
   }
   .pick-ref::before { content: "—— "; }
 
-  .pick-color {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12.5px;
-    color: var(--muted);
+  .pick-chip {
+    align-self: flex-start;
+    border: 1px solid rgba(30,43,79,0.12);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
   }
-  .pick-color .swatch { width: 16px; height: 16px; }
-  .pick-color b { color: var(--gold); font-weight: 600; }
 
   .pick-confirm { margin-top: 4px; }
 
   .card-btn {
-    background: rgba(193,102,107,0.10);
-    border-color: rgba(193,102,107,0.5);
-    color: #E3A0A4;
+    background: #FF8A7A;
+    border-color: #F0604F;
+    color: #4A1410;
+    box-shadow: 0 10px 22px -12px rgba(240,96,79,0.8), inset 0 1px 0 rgba(255,255,255,0.45);
   }
-  .card-btn:hover { background: rgba(193,102,107,0.18); border-color: #E3A0A4; }
 
   .card-preview-wrap {
     width: 100%;
@@ -604,7 +649,7 @@
     width: 100%;
     max-width: 360px;
     border-radius: 12px;
-    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6);
+    box-shadow: 0 26px 50px -28px rgba(30,43,79,0.38);
   }
 
   .card-download-btn {
@@ -624,12 +669,12 @@
     gap: 10px;
     flex-wrap: wrap;
     padding-top: 6px;
-    border-top: 1px solid rgba(255,255,255,0.08);
+    border-top: 1px solid rgba(30,43,79,0.12);
   }
 
   .backup-btn {
     background: none;
-    border: 1px solid rgba(255,255,255,0.15);
+    border: 1px solid rgba(30,43,79,0.22);
     color: var(--muted);
     border-radius: 999px;
     padding: 8px 16px;
@@ -637,7 +682,7 @@
     font-size: 12.5px;
     cursor: pointer;
   }
-  .backup-btn:hover { color: var(--ivory); border-color: rgba(255,255,255,0.3); }
+  .backup-btn:hover { color: var(--ink); border-color: rgba(30,43,79,0.4); }
 
   .backup-hint {
     font-size: 11px;
@@ -764,7 +809,7 @@
 
       <div class="add-form">
         <div class="add-row color-add-row">
-          <input type="color" class="color-input" id="newColorHex" value="#D4AF6A">
+          <input type="color" class="color-input" id="newColorHex" value="#FFB627">
           <input type="text" class="add-input" id="newColorName" placeholder="颜色名称……">
         </div>
         <button class="add-btn" id="addColorBtn">添加</button>
@@ -784,18 +829,18 @@
 
 <script>
   const DEFAULT_COLORS = [
-    { name: "琥珀金", hex: "#E3A857" },
-    { name: "海碧玉", hex: "#4E9C8F" },
-    { name: "暮紫", hex: "#C1666B" },
-    { name: "靛夜蓝", hex: "#5A6FA6" },
-    { name: "暖象牙", hex: "#EFE3C8" },
-    { name: "苔绿", hex: "#7C9070" },
-    { name: "铜赭", hex: "#B96B4A" },
-    { name: "藕粉", hex: "#D89EA3" },
-    { name: "石板蓝", hex: "#6C7A9C" },
-    { name: "万寿菊黄", hex: "#E8B84B" },
-    { name: "深青", hex: "#2E6E6A" },
-    { name: "淡丁香", hex: "#A79BC7" }
+    { name: "琥珀金", hex: "#F5A524" },
+    { name: "海碧玉", hex: "#3DB5A0" },
+    { name: "暮紫", hex: "#E2707B" },
+    { name: "靛夜蓝", hex: "#4F7BE0" },
+    { name: "暖象牙", hex: "#F6E7C1" },
+    { name: "苔绿", hex: "#7FB069" },
+    { name: "铜赭", hex: "#E2814D" },
+    { name: "藕粉", hex: "#F2A7B5" },
+    { name: "石板蓝", hex: "#6E9BD1" },
+    { name: "万寿菊黄", hex: "#FFC53D" },
+    { name: "深青", hex: "#1E8C86" },
+    { name: "淡丁香", hex: "#B9A6E8" }
   ];
 
   const DEFAULT_MESSAGES = [
@@ -893,16 +938,39 @@
     `;
   }
 
+  // 把今天的幸运色铺满整个页面（背景光晕、签的边框、手机浏览器顶栏）；传 null 则恢复默认
+  function setAmbient(hex) {
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (hex) {
+      const { r, g, b } = hexToRgb(hex);
+      root.style.setProperty('--lucky', hex);
+      root.style.setProperty('--lucky-rgb', `${r},${g},${b}`);
+      document.body.classList.add('has-lucky');
+      // 顶栏取“晴空底 + 35% 幸运色”，既有颜色感又不刺眼
+      const mix = (c, base) => Math.round(base * 0.65 + c * 0.35);
+      if (meta) meta.setAttribute('content', `rgb(${mix(r, 221)}, ${mix(g, 242)}, ${mix(b, 255)})`);
+    } else {
+      root.style.removeProperty('--lucky');
+      root.style.removeProperty('--lucky-rgb');
+      document.body.classList.remove('has-lucky');
+      if (meta) meta.setAttribute('content', '#DDF2FF');
+    }
+  }
+
   function renderSlip(msgObj, color) {
+    const textColor = contrastTextColor(color.hex);
     slipEl.innerHTML = `
+      <div class="lucky-banner" style="background:${color.hex}; color:${textColor}">
+        <div class="lucky-banner-label">今 日 幸 运 色</div>
+        <div class="lucky-banner-name">${escapeHtml(color.name)}</div>
+        <div class="lucky-banner-tip">今天看到它，就当是一次小小的鼓励</div>
+      </div>
       <div class="slip-mark">今日寄语</div>
       <div class="message">${escapeHtml(msgObj.text)}</div>
       ${msgObj.reference ? `<div class="reference">${escapeHtml(msgObj.reference)}</div>` : ''}
-      <div class="color-row">
-        <span class="swatch" style="background:${color.hex}"></span>
-        <span class="color-label">幸运色 — <b>${color.name}</b></span>
-      </div>
     `;
+    setAmbient(color.hex);
     const slip = slipEl;
     slip.style.animation = 'none';
     void slip.offsetWidth;
@@ -981,6 +1049,9 @@
   }
 
   function renderPick() {
+    // 抽签页：选中某一项时，整个页面先预览它的颜色；没选就用默认背景
+    setAmbient(daily && pickedIdx !== null ? daily.candidates[pickedIdx].colorHex : null);
+
     if (messages.length === 0 || colors.length === 0) {
       const label = messages.length === 0 ? '寄语' : '幸运色';
       pickStage.innerHTML = `
@@ -1005,16 +1076,15 @@
       return;
     }
 
-    const options = daily.candidates.map((c, i) => `
-      <button class="pick-option${pickedIdx === i ? ' selected' : ''}" data-idx="${i}" style="border-left-color:${c.colorHex}; animation-delay:${i * 0.1}s">
+    const options = daily.candidates.map((c, i) => {
+      const { r, g, b } = hexToRgb(c.colorHex);
+      return `
+      <button class="pick-option${pickedIdx === i ? ' selected' : ''}" data-idx="${i}" style="--opt:${c.colorHex}; --opt-rgb:${r},${g},${b}; animation-delay:${i * 0.1}s">
         <div class="pick-msg">${escapeHtml(c.text)}</div>
         ${c.reference ? `<div class="pick-ref">${escapeHtml(c.reference)}</div>` : ''}
-        <div class="pick-color">
-          <span class="swatch" style="background:${c.colorHex}"></span>
-          <span>幸运色 — <b>${escapeHtml(c.colorName)}</b></span>
-        </div>
-      </button>
-    `).join('');
+        <span class="pick-chip" style="background:${c.colorHex}; color:${contrastTextColor(c.colorHex)}">幸运色 · ${escapeHtml(c.colorName)}</span>
+      </button>`;
+    }).join('');
 
     pickStage.innerHTML = `
       <div class="pick-heading">选一句今天想带走的话</div>
@@ -1029,6 +1099,7 @@
         pickedIdx = Number(btn.dataset.idx);
         pickStage.querySelectorAll('.pick-option').forEach(b => b.classList.toggle('selected', b === btn));
         confirmBtn.disabled = false;
+        setAmbient(daily.candidates[pickedIdx].colorHex);
       });
     });
     confirmBtn.addEventListener('click', confirmPick);
@@ -1046,7 +1117,7 @@
       if (daily && daily.chosen !== null) daily = null; // 存档异常时当作还没抽
       currentMessageObj = null;
       currentColorObj = null;
-      renderPick();
+      renderPick(); // 内部会按当前选中项设置页面底色
       showView('pick');
     }
   }
@@ -1120,7 +1191,7 @@
     const measure = document.createElement('canvas').getContext('2d');
     const f = {
       title: 19 * scale, date: 15 * scale, label: 12 * scale,
-      msg: 28 * scale, ref: 16 * scale, colorLabel: 16 * scale,
+      msg: 28 * scale, ref: 16 * scale, colorLabel: 22 * scale,
       note: 20 * scale, noteEmpty: 17 * scale
     };
     const gap = (n) => Math.round(n * scale);
@@ -1143,8 +1214,9 @@
     y += (msgLines.length - 1) * gap(38);
     if (reference) y += gap(34);
     const yRefLine = y;
-    y += gap(40); const yColor = y;
-    y += gap(34); const yDivider = y;
+    y += gap(26); const yColorTop = y;
+    const colorBarH = gap(56);
+    y += colorBarH + gap(34); const yDivider = y;
     y += gap(30); const yNoteLabel = y;
 
     const notePadY = gap(18), noteLineHeight = gap(30);
@@ -1154,7 +1226,7 @@
     y += noteBoxH;
     y += gap(40);
 
-    return { rawH: y, msgLines, noteLines, f, gap, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColor, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight };
+    return { rawH: y, msgLines, noteLines, f, gap, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColorTop, colorBarH, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight };
   }
 
   async function generateCard() {
@@ -1191,75 +1263,80 @@
     const ctx = cardCanvas.getContext('2d');
     ctx.scale(dpr, dpr);
 
-    const { f, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColor, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight, msgLines, noteLines } = layout;
+    const { f, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColorTop, colorBarH, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight, msgLines, noteLines } = layout;
+    const lucky = hexToRgb(currentColorObj.hex);
+    const luckyRgb = `${lucky.r},${lucky.g},${lucky.b}`;
 
     // 背景
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#0F1730');
-    bg.addColorStop(1, '#1B2A4A');
+    bg.addColorStop(0, '#DDF2FF');
+    bg.addColorStop(1, '#FFF3C9');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // 顶部/底部装饰条
-    const goldGrad = ctx.createLinearGradient(0, 0, W, 0);
-    goldGrad.addColorStop(0, '#D4AF6A');
-    goldGrad.addColorStop(0.5, '#C1666B');
-    goldGrad.addColorStop(1, '#D4AF6A');
-    ctx.fillStyle = goldGrad;
-    ctx.fillRect(0, 0, W, 8);
-    ctx.fillRect(0, H - 8, W, 8);
+    // 背景光晕：上下各一团幸运色
+    const glowTop = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, W * 0.95);
+    glowTop.addColorStop(0, `rgba(${luckyRgb},0.22)`);
+    glowTop.addColorStop(1, `rgba(${luckyRgb},0)`);
+    ctx.fillStyle = glowTop;
+    ctx.fillRect(0, 0, W, H);
+    const glowBottom = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, W * 0.8);
+    glowBottom.addColorStop(0, `rgba(${luckyRgb},0.14)`);
+    glowBottom.addColorStop(1, `rgba(${luckyRgb},0)`);
+    ctx.fillStyle = glowBottom;
+    ctx.fillRect(0, 0, W, H);
 
-    // 外边框
-    ctx.strokeStyle = 'rgba(212,175,106,0.35)';
-    ctx.lineWidth = 1.5;
+    // 顶部/底部装饰条（幸运色）
+    ctx.fillStyle = currentColorObj.hex;
+    ctx.fillRect(0, 0, W, 12);
+    ctx.fillRect(0, H - 12, W, 12);
+
+    // 外边框（幸运色）
+    ctx.strokeStyle = `rgba(${luckyRgb},0.7)`;
+    ctx.lineWidth = 2;
     ctx.strokeRect(20, 20, W - 40, H - 40);
 
     ctx.textAlign = 'center';
 
     // 标题
-    ctx.fillStyle = 'rgba(212,175,106,0.8)';
+    ctx.fillStyle = '#8A5200';
     ctx.font = `600 ${f.title}px "Noto Sans SC", sans-serif`;
     ctx.fillText('今 日 幸 运 签', W / 2, yTitle + topShift);
 
     // 日期
-    ctx.fillStyle = '#9FA8C3';
+    ctx.fillStyle = '#5A6788';
     ctx.font = `400 ${f.date}px "Noto Sans SC", sans-serif`;
     ctx.fillText(todayDisplay(), W / 2, yDate + topShift);
 
     // 今日寄语标签
-    ctx.fillStyle = '#9FA8C3';
+    ctx.fillStyle = '#5A6788';
     ctx.font = `400 ${f.label}px "Noto Sans SC", sans-serif`;
     ctx.fillText('今 日 寄 语', W / 2, yMsgLabel + topShift);
 
     // 金句正文
-    ctx.fillStyle = '#F3ECDD';
+    ctx.fillStyle = '#1E2B4F';
     ctx.font = `500 ${f.msg}px "Noto Serif SC", serif`;
     msgLines.forEach((line, i) => ctx.fillText(line, W / 2, yMsgStart + topShift + i * (38 * contentScale)));
 
     // 出处
     if (currentMessageObj.reference) {
-      ctx.fillStyle = '#9FA8C3';
+      ctx.fillStyle = '#5A6788';
       ctx.font = `italic 400 ${f.ref}px "Noto Serif SC", serif`;
       ctx.fillText('—— ' + currentMessageObj.reference, W / 2, yRefLine + topShift);
     }
 
-    // 幸运色
-    ctx.beginPath();
-    ctx.arc(W / 2 - 62 * contentScale, yColor + topShift - 5, 10 * contentScale, 0, Math.PI * 2);
+    // 幸运色色带：整条填充幸运色，色名用大号字
+    drawRoundedRect(ctx, (W - noteBoxW) / 2, yColorTop + topShift, noteBoxW, colorBarH, 14);
     ctx.fillStyle = currentColorObj.hex;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#9FA8C3';
-    ctx.font = `400 ${f.colorLabel}px "Noto Sans SC", sans-serif`;
-    ctx.fillText('幸运色 — ' + currentColorObj.name, W / 2 - 44 * contentScale, yColor + topShift);
-    ctx.textAlign = 'center';
+    ctx.fillStyle = contrastTextColor(currentColorObj.hex);
+    ctx.font = `600 ${f.colorLabel}px "Noto Serif SC", serif`;
+    ctx.textBaseline = 'middle';
+    ctx.fillText('今日幸运色 · ' + currentColorObj.name, W / 2, yColorTop + topShift + colorBarH / 2);
+    ctx.textBaseline = 'alphabetic';
 
     // 分隔线
-    ctx.strokeStyle = 'rgba(212,175,106,0.25)';
+    ctx.strokeStyle = 'rgba(138,82,0,0.3)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(90, yDivider + topShift);
@@ -1267,7 +1344,7 @@
     ctx.stroke();
 
     // 今日随笔标签
-    ctx.fillStyle = 'rgba(212,175,106,0.8)';
+    ctx.fillStyle = '#8A5200';
     ctx.font = `600 ${f.label}px "Noto Sans SC", sans-serif`;
     ctx.fillText('今 日 随 笔', W / 2, yNoteLabel + topShift);
 
