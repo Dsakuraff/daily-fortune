@@ -74,7 +74,7 @@
   .slip {
     position: relative;
     width: 100%;
-    min-height: 300px;
+    min-height: 0;
     background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,255,255,0.78));
     border: 1px solid var(--panel-border);
     border-radius: 4px;
@@ -511,6 +511,152 @@
     opacity: 0.75;
   }
 
+  /* --- 今天的天气 / 心情、随机小建议 --- */
+  .today-summary {
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-top: -10px;
+  }
+  .today-summary:empty { display: none; }
+
+  .state-block { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .state-label { font-size: 12px; letter-spacing: 0.08em; color: var(--sun-ink); text-align: left; }
+  .chip-grid { display: grid; gap: 8px; width: 100%; }
+  .chip-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .chip-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+  .state-chip {
+    appearance: none;
+    border: 1px solid rgba(30,43,79,0.16);
+    background: #ffffff;
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 8px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  }
+  .state-chip .chip-icon { font-size: 22px; line-height: 1.25; }
+  .state-chip:active { transform: scale(0.97); }
+  .state-chip.selected {
+    background: var(--sun);
+    border-color: var(--sun-deep);
+    font-weight: 600;
+    box-shadow: 0 8px 18px -10px rgba(229,142,0,0.9);
+  }
+
+  .extras { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+  .extras:empty { display: none; }
+
+  .action-card {
+    background: linear-gradient(135deg, #FFF1C2, #FFFFFF 70%);
+    border: 1px solid var(--panel-border);
+    border-left: 9px solid var(--sun);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    opacity: 0;
+    animation: pickIn 0.45s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .action-card.done {
+    background: linear-gradient(135deg, #D9F4E4, #FFFFFF 70%);
+    border-left-color: #2E9B73;
+  }
+  .action-label { font-size: 11px; letter-spacing: 0.28em; color: var(--sun-ink); }
+  .action-card.done .action-label { color: #1F7A5A; }
+  .action-text {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .action-done-btn {
+    align-self: flex-start;
+    appearance: none;
+    border: 1px solid var(--sun-deep);
+    background: #ffffff;
+    color: var(--sun-ink);
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .action-card.done .action-done-btn { background: #1F7A5A; border-color: #1F7A5A; color: #ffffff; }
+
+  .extras-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .extra-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+    opacity: 0;
+    animation: pickIn 0.45s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .extra-label { font-size: 12px; letter-spacing: 0.06em; color: var(--sun-ink); }
+  .extra-text { font-size: 14px; line-height: 1.55; color: var(--ink); }
+
+  .extra-card.lucky-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 16px;
+  }
+  .lucky-card-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  /* --- 随机内容词库页 --- */
+  .lib-intro { width: 100%; font-size: 12.5px; line-height: 1.7; color: var(--muted); margin-top: -8px; }
+  .lib-tabs { width: 100%; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .lib-tab {
+    flex-shrink: 0;
+    appearance: none;
+    border: 1px solid rgba(30,43,79,0.2);
+    background: #ffffff;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .lib-tab.active { background: var(--sun); border-color: var(--sun-deep); font-weight: 600; }
+  .tag-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-chip {
+    appearance: none;
+    border: 1px solid rgba(30,43,79,0.2);
+    background: #ffffff;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .tag-chip.selected { background: rgba(255,182,39,0.3); border-color: var(--sun-deep); color: var(--ink); font-weight: 600; }
+  .lib-tags { font-size: 11.5px; color: var(--muted); }
+
   /* --- 金句一览 --- */
   .browse-count {
     width: 100%;
@@ -561,7 +707,7 @@
     gap: 14px;
   }
 
-  .pick-stage .slip { gap: 18px; justify-content: center; }
+  .pick-stage .slip { gap: 18px; justify-content: center; padding: 32px 20px 26px; }
 
   .pick-heading {
     font-family: 'Noto Serif SC', serif;
@@ -720,16 +866,19 @@
       <button class="link-btn" data-go="browse">金句一览</button>
       <button class="link-btn" data-go="messages">编辑寄语</button>
       <button class="link-btn" data-go="colors">编辑幸运色</button>
+      <button class="link-btn" data-go="library">编辑随机内容</button>
     </div>
   </div>
 
   <!-- 首页（已选定今日金句） -->
   <div class="view active" id="view-home">
-    <div class="eyebrow">每 日 金 句</div>
+    <div class="today-summary" id="todaySummary"></div>
 
     <div class="slip-wrap">
       <div class="slip" id="slip"></div>
     </div>
+
+    <div class="extras" id="extras"></div>
 
     <div class="note-hint" style="text-align:center;">今天的签已选定，明天凌晨 4 点后可以再抽一次</div>
 
@@ -748,6 +897,7 @@
       <button class="link-btn" data-go="browse">金句一览</button>
       <button class="link-btn" data-go="messages">编辑寄语</button>
       <button class="link-btn" data-go="colors">编辑幸运色</button>
+      <button class="link-btn" data-go="library">编辑随机内容</button>
     </div>
   </div>
 
@@ -769,6 +919,38 @@
       <img id="cardImg" alt="今日幸运签卡片" style="display:none;">
     </div>
     <a class="draw-btn card-download-btn" id="downloadCardBtn" download="今日幸运签.png">保存图片</a>
+  </div>
+
+  <!-- 随机内容词库编辑页 -->
+  <div class="view" id="view-library">
+    <div class="back-row"><button class="back-btn" id="backFromLibrary">← 返回</button></div>
+    <div class="page-title">我的随机内容</div>
+    <div class="lib-intro">起床小行动、幸运物、穿搭、美食和小确幸都从这里抽。给每一条标上适合的天气和心情，抽签时就会更贴合你当天的选择；不标就是通用。</div>
+    <div class="lib-tabs" id="libTabs"></div>
+
+    <div class="editor">
+      <div class="editor-title" id="libTitle"></div>
+      <div class="msg-list" id="libList"></div>
+
+      <div class="add-form">
+        <div class="field-label">新增一条</div>
+        <textarea class="add-input" id="libNewText" rows="2"></textarea>
+        <div class="field-label">适合的天气（可多选，不选 = 通用）</div>
+        <div class="tag-picker" id="libNewWeather"></div>
+        <div class="field-label">适合的心情（可多选，不选 = 通用）</div>
+        <div class="tag-picker" id="libNewMood"></div>
+        <button class="add-btn" id="libAddBtn">添加</button>
+      </div>
+      <div class="status" id="libStatus"></div>
+
+      <div class="backup-row">
+        <button class="backup-btn" id="exportLibBtn">导出为 JSON 备份</button>
+        <button class="backup-btn" id="importLibBtn">从备份导入</button>
+        <button class="backup-btn" id="resetLibBtn">恢复默认内容</button>
+        <input type="file" id="importLibFile" accept="application/json,.json" style="display:none">
+      </div>
+      <div class="backup-hint">备份包含全部五类随机内容及其天气、心情标签</div>
+    </div>
   </div>
 
   <!-- 寄语编辑页 -->
@@ -892,6 +1074,7 @@
     messages: document.getElementById('view-messages'),
     colors: document.getElementById('view-colors'),
     browse: document.getElementById('view-browse'),
+    library: document.getElementById('view-library'),
     card: document.getElementById('view-card')
   };
   let currentView = 'home';
@@ -915,6 +1098,7 @@
   function showView(name) {
     currentView = name;
     if (name === 'browse') renderBrowse();
+    if (name === 'library') renderLibrary();
     Object.values(views).forEach(v => v.classList.remove('active'));
     views[name].classList.add('active');
     window.scrollTo(0, 0);
@@ -961,11 +1145,6 @@
   function renderSlip(msgObj, color) {
     const textColor = contrastTextColor(color.hex);
     slipEl.innerHTML = `
-      <div class="lucky-banner" style="background:${color.hex}; color:${textColor}">
-        <div class="lucky-banner-label">今 日 幸 运 色</div>
-        <div class="lucky-banner-name">${escapeHtml(color.name)}</div>
-        <div class="lucky-banner-tip">今天看到它，就当是一次小小的鼓励</div>
-      </div>
       <div class="slip-mark">今日寄语</div>
       <div class="message">${escapeHtml(msgObj.text)}</div>
       ${msgObj.reference ? `<div class="reference">${escapeHtml(msgObj.reference)}</div>` : ''}
@@ -975,6 +1154,252 @@
     slip.style.animation = 'none';
     void slip.offsetWidth;
     slip.style.animation = '';
+  }
+
+  // ===== 天气 / 心情 / 随机内容词库 =====
+  const WEATHERS = [
+    { key: 'sun',  icon: '☀️', label: '晴朗' },
+    { key: 'cld',  icon: '⛅', label: '多云' },
+    { key: 'ovc',  icon: '☁️', label: '阴天' },
+    { key: 'rain', icon: '🌧️', label: '下雨' },
+    { key: 'snow', icon: '❄️', label: '下雪' },
+    { key: 'wind', icon: '🌬️', label: '大风' },
+    { key: 'cold', icon: '🥶', label: '寒冷' },
+    { key: 'hot',  icon: '🥵', label: '炎热' }
+  ];
+  const MOODS = [
+    { key: 'en',    icon: '⚡', label: '元气满满' },
+    { key: 'exc',   icon: '🤩', label: '有点期待' },
+    { key: 'calm',  icon: '😊', label: '平静' },
+    { key: 'tired', icon: '😴', label: '没睡醒' },
+    { key: 'anx',   icon: '😟', label: '有点焦虑' },
+    { key: 'low',   icon: '😔', label: '情绪低落' }
+  ];
+  const LIB_CATS = [
+    { key: 'action', name: '起床小行动', label: '起床小行动', icon: '🌅', hint: '例如：坐在床边，慢慢深呼吸三次' },
+    { key: 'charm',  name: '幸运物',     label: '幸运物',     icon: '🍀', hint: '例如：一支顺手的笔' },
+    { key: 'outfit', name: '穿搭饰品',   label: '今日穿搭',   icon: '👕', hint: '例如：戴上最喜欢的围巾' },
+    { key: 'food',   name: '美食饮品',   label: '今日美食',   icon: '🍽️', hint: '例如：一杯热豆浆' },
+    { key: 'joy',    name: '小确幸',     label: '小确幸',     icon: '✨', hint: '例如：傍晚留意一下天空的颜色' }
+  ];
+
+  // 默认词库：[内容, 适合的天气, 适合的心情]，标签留空 = 通用
+  const DEFAULT_LIBRARY = {
+    action: [
+      ['坐在床边，慢慢深呼吸三次再站起来', '', 'tired anx low'],
+      ['先喝一杯温水，再碰手机', '', ''],
+      ['拉开窗帘，让光先照到脸上', 'sun cld', 'tired low'],
+      ['伸一个大大的懒腰，慢慢数到十', '', 'tired'],
+      ['原地踮脚尖十下，把身体叫醒', '', 'tired calm'],
+      ['对着镜子笑一下，假笑也算数', '', 'low anx'],
+      ['给一个想念的人发一句“早安”', '', 'low calm exc'],
+      ['把被子叠好，今天的第一件小事就完成了', '', ''],
+      ['放一首喜欢的歌，跟着晃两分钟', '', 'en exc calm'],
+      ['把今天最想做的一件事写在便签上', '', 'en exc anx'],
+      ['用凉水洗把脸，让自己精神一下', '', 'tired'],
+      ['打开窗户，深吸一口新鲜空气', 'sun cld ovc', 'tired anx'],
+      ['慢慢刷牙，不赶时间，感受薄荷的清爽', '', 'anx'],
+      ['手机先放远一点，看窗外一分钟', '', 'anx low'],
+      ['转转肩膀和脖子，各转五圈', '', 'tired'],
+      ['对自己说一句：“今天我可以慢慢来”', '', 'anx low tired'],
+      ['做三分钟拉伸，把身体打开', '', 'en calm'],
+      ['先泡一杯热饮，捧着暖暖手', 'rain snow cold wind ovc', ''],
+      ['趁天气好，早点出门走五分钟', 'sun cld', 'en exc calm'],
+      ['听着雨声，再赖床五分钟，然后起来', 'rain', 'tired low'],
+      ['想一件今天值得期待的小事', '', 'low calm exc'],
+      ['倒一杯冰水，边喝边看天', 'hot', ''],
+      ['把今天想穿的衣服先摆出来', '', 'calm'],
+      ['在窗边站一分钟，感受今天的温度', '', '']
+    ],
+    charm: [
+      ['一杯热饮', 'cold snow rain ovc', ''],
+      ['一支顺手的笔', '', ''],
+      ['窗边的一盆植物', '', ''],
+      ['一把伞', 'rain', ''],
+      ['一副墨镜', 'sun hot', ''],
+      ['一条柔软的围巾', 'cold snow wind', ''],
+      ['耳机里的一首老歌', '', 'low calm'],
+      ['口袋里的一颗糖', '', 'low anx'],
+      ['一张旧照片', '', 'low calm'],
+      ['一支润唇膏', 'cold wind', ''],
+      ['一本随手翻开的书', '', 'calm'],
+      ['一个用着顺手的杯子', '', ''],
+      ['一张便利贴', '', 'en anx'],
+      ['一瓶气泡水', 'hot sun', 'en exc'],
+      ['一枚小小的硬币', '', 'exc'],
+      ['一块小毛巾', 'hot rain', '']
+    ],
+    outfit: [
+      ['戴上那条最喜欢的围巾', 'cold snow wind', ''],
+      ['穿一件有口袋的外套，手有地方放', 'wind cold ovc', ''],
+      ['带把伞，再配一双防水的鞋', 'rain', ''],
+      ['戴一副墨镜，出门自带主角感', 'sun hot', ''],
+      ['穿一件亮色的上衣，给阴天加点光', 'ovc cld rain', 'tired low'],
+      ['戴一条细细的项链或手链', '', ''],
+      ['穿最舒服的那双鞋，走路心情会好', '', ''],
+      ['把袖子卷起来一点，轻松一点', 'hot sun cld', ''],
+      ['戴一顶帽子，防风又好看', 'wind cold sun', ''],
+      ['把头发梳得利落一点，或者扎个小揪揪', '', 'tired anx'],
+      ['选一件和今天幸运色相近的小配饰', '', ''],
+      ['穿一件软软的毛衣，把自己裹得暖暖的', 'cold snow', 'low tired'],
+      ['选浅色、透气的衣服，清爽过一天', 'hot', ''],
+      ['换上一双干净的白鞋或新袜子', '', ''],
+      ['戴一副耳环或耳钉，哪怕没人注意', '', 'low'],
+      ['薄外套叠 T 恤，冷热都能应付', 'cld ovc wind', ''],
+      ['带一把小扇子或手持风扇', 'hot', ''],
+      ['手套和围巾戴好，别让手脚受凉', 'snow cold', ''],
+      ['穿一双有你喜欢颜色的袜子', '', ''],
+      ['穿防雨外套，把帽子戴上', 'rain wind', '']
+    ],
+    food: [
+      ['一杯热豆浆或热牛奶', 'cold snow ovc', 'tired low'],
+      ['一碗热腾腾的粥', 'cold rain snow', 'tired low anx'],
+      ['一杯冰美式，把自己叫醒', 'hot sun', 'tired'],
+      ['一个水果，挑最想吃的那种', '', ''],
+      ['一小块巧克力，给大脑一点甜', '', 'low anx'],
+      ['一杯蜂蜜水或柠檬水', '', 'tired'],
+      ['鸡蛋配吐司，简单的早餐也算认真生活', '', 'calm'],
+      ['一杯热可可或热奶茶', 'rain snow cold ovc', 'low'],
+      ['一碗冰凉的水果', 'hot', ''],
+      ['一杯清爽的气泡水', 'hot sun', 'en exc'],
+      ['一碗热汤面', 'rain cold', ''],
+      ['一把坚果，补充一点能量', '', 'tired en'],
+      ['酸奶配水果', 'sun cld hot', 'en calm'],
+      ['一个热乎乎的烤红薯', 'snow cold', ''],
+      ['一杯姜茶，暖暖身子', 'cold snow rain', 'tired'],
+      ['一杯你最爱的茶，慢慢喝完', '', 'anx calm'],
+      ['奖励自己一份想吃很久的小点心', '', 'low exc'],
+      ['加个蛋的早餐，能量满格', '', 'tired en'],
+      ['一份清爽的沙拉', 'hot sun', 'en'],
+      ['一杯温水加一片柠檬', '', '']
+    ],
+    joy: [
+      ['午休时出去晒十分钟太阳', 'sun cld', 'tired low'],
+      ['傍晚留意一下天空的颜色', 'sun cld ovc', ''],
+      ['完整听一张喜欢的专辑', 'rain ovc', 'calm low'],
+      ['给自己拍一张今天的照片', 'sun', 'en exc'],
+      ['回家路上换一条没走过的路', 'sun cld', 'en exc calm'],
+      ['下雨天，窗边泡杯热饮发呆十分钟', 'rain', 'tired anx low'],
+      ['和一个朋友分享今天的一个好消息', '', 'exc en'],
+      ['写下三件今天值得感谢的小事', '', 'low anx'],
+      ['把桌面或房间整理五分钟', '', 'anx'],
+      ['看一集喜欢的短片', '', 'tired low'],
+      ['散步十分钟，不带任何目的', 'sun cld ovc', 'anx low'],
+      ['出门踩一踩雪，听听脚步声', 'snow', ''],
+      ['吃一根冰棍或一块西瓜', 'hot', ''],
+      ['真诚地夸一个人，看看他的反应', '', 'en exc calm'],
+      ['买一朵花或一株小植物', 'sun cld', 'calm low'],
+      ['在风里走几步，让头脑清醒一下', 'wind', 'anx tired'],
+      ['学一个新单词或小知识', '', 'en calm'],
+      ['睡前列一个明天的小清单', '', 'anx calm'],
+      ['给未来的自己写一句话', '', 'calm exc'],
+      ['找一首适合今天天气的歌', '', 'calm']
+    ]
+  };
+
+  const LIB_STORAGE_KEY = 'daily-fortune:library';
+  let library = {};
+  let pendingWeather = null;   // 抽签前选的天气 / 心情（抽签后就固定了）
+  let pendingMood = null;
+
+  function parseTags(str) { return str ? str.split(' ') : []; }
+
+  function buildDefaultLibrary(keys) {
+    const lib = {};
+    (keys || LIB_CATS.map(c => c.key)).forEach(k => {
+      lib[k] = (DEFAULT_LIBRARY[k] || []).map(([text, w, m]) => ({ id: uid(), text, weathers: parseTags(w), moods: parseTags(m) }));
+    });
+    return lib;
+  }
+
+  function saveLibrary() {
+    try {
+      localStorage.setItem(LIB_STORAGE_KEY, JSON.stringify(library));
+      return true;
+    } catch (err) {
+      console.error('Storage error:', err);
+      return false;
+    }
+  }
+
+  function loadLibrary() {
+    let parsed = null;
+    try {
+      const raw = localStorage.getItem(LIB_STORAGE_KEY);
+      parsed = raw ? JSON.parse(raw) : null;
+    } catch (err) {
+      parsed = null;
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      library = buildDefaultLibrary();
+      saveLibrary();
+      return;
+    }
+    library = {};
+    LIB_CATS.forEach(c => {
+      library[c.key] = Array.isArray(parsed[c.key])
+        ? parsed[c.key].filter(it => it && typeof it.text === 'string').map(it => ({
+            id: it.id || uid(), text: it.text,
+            weathers: Array.isArray(it.weathers) ? it.weathers : [],
+            moods: Array.isArray(it.moods) ? it.moods : []
+          }))
+        : buildDefaultLibrary([c.key])[c.key];
+    });
+  }
+
+  // 按天气 / 心情加权随机：标签对得上的权重大，通用的权重小，标了别的天气或心情的直接排除；一条都不匹配时退回全部
+  function weightedPick(pool, weather, mood) {
+    if (!pool.length) return null;
+    const scored = pool.map(it => {
+      const ws = it.weathers || [], ms = it.moods || [];
+      if (weather && ws.length && !ws.includes(weather)) return { it, w: 0 };
+      if (mood && ms.length && !ms.includes(mood)) return { it, w: 0 };
+      let w = 1;
+      if (weather && ws.includes(weather)) w += 2;
+      if (mood && ms.includes(mood)) w += 2;
+      return { it, w };
+    });
+    let cands = scored.filter(x => x.w > 0);
+    if (!cands.length) cands = scored.map(x => ({ it: x.it, w: 1 }));
+    let r = Math.random() * cands.reduce((sum, x) => sum + x.w, 0);
+    for (const x of cands) {
+      r -= x.w;
+      if (r < 0) return x.it;
+    }
+    return cands[cands.length - 1].it;
+  }
+
+  function drawExtras(weather, mood) {
+    const out = {};
+    LIB_CATS.forEach(c => {
+      const it = weightedPick(library[c.key] || [], weather, mood);
+      out[c.key] = it ? it.text : '';
+    });
+    return out;
+  }
+
+  function optionLabel(list, key) {
+    const o = list.find(x => x.key === key);
+    return o ? `${o.icon} ${o.label}` : '';
+  }
+
+  function summaryText(d) {
+    if (!d) return '';
+    const parts = [optionLabel(WEATHERS, d.weather), optionLabel(MOODS, d.mood)].filter(Boolean);
+    return parts.length ? '今天 ' + parts.join(' · ') : '';
+  }
+
+  // 单选 chip 组：点一下选中，再点一下取消
+  function bindChipGroup(id, onChange) {
+    const group = document.getElementById(id);
+    group.querySelectorAll('.state-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const wasSelected = btn.classList.contains('selected');
+        group.querySelectorAll('.state-chip').forEach(b => b.classList.remove('selected'));
+        if (!wasSelected) btn.classList.add('selected');
+        onChange(wasSelected ? null : btn.dataset.key);
+      });
+    });
   }
 
   // --- 每日抽签：每天只能抽一次，凌晨 4 点刷新 ---
@@ -1004,6 +1429,8 @@
       daily = null;
     }
     pickedIdx = null;
+    pendingWeather = null;
+    pendingMood = null;
   }
 
   function saveDaily() {
@@ -1031,6 +1458,10 @@
     daily = {
       day: dayKey(),
       chosen: null,
+      weather: pendingWeather,
+      mood: pendingMood,
+      extras: drawExtras(pendingWeather, pendingMood),
+      actionDone: false,
       candidates: msgs.map((m, i) => {
         const c = cols[i % cols.length];
         return { text: m.text, reference: m.reference || '', colorName: c.name, colorHex: c.hex };
@@ -1064,14 +1495,25 @@
     }
 
     if (!daily) {
+      const chip = (o, cur) => `<button type="button" class="state-chip${cur === o.key ? ' selected' : ''}" data-key="${o.key}"><span class="chip-icon">${o.icon}</span><span>${o.label}</span></button>`;
       pickStage.innerHTML = `
         <div class="slip">
           <div class="slip-mark">今日签筒</div>
-          <div class="message">抽一支签，从三句话里选一句今天想带走的。</div>
+          <div class="pick-heading">先选今天的天气和心情，再抽一支签</div>
+          <div class="state-block">
+            <div class="state-label">今天的天气</div>
+            <div class="chip-grid cols-4" id="weatherChips">${WEATHERS.map(o => chip(o, pendingWeather)).join('')}</div>
+          </div>
+          <div class="state-block">
+            <div class="state-label">现在的心情</div>
+            <div class="chip-grid cols-3" id="moodChips">${MOODS.map(o => chip(o, pendingMood)).join('')}</div>
+          </div>
           <button class="draw-btn" id="drawBtn">抽签</button>
-          <div class="note-hint">每天只能抽一次，凌晨 4 点刷新</div>
+          <div class="note-hint">选了天气和心情，今天的小建议会更贴合；不选也能直接抽。每天只能抽一次，凌晨 4 点刷新。</div>
         </div>
       `;
+      bindChipGroup('weatherChips', k => { pendingWeather = k; });
+      bindChipGroup('moodChips', k => { pendingMood = k; });
       document.getElementById('drawBtn').addEventListener('click', drawCandidates);
       return;
     }
@@ -1086,7 +1528,9 @@
       </button>`;
     }).join('');
 
+    const sum = summaryText(daily);
     pickStage.innerHTML = `
+      ${sum ? `<div class="today-summary">${escapeHtml(sum)}</div>` : ''}
       <div class="pick-heading">选一句今天想带走的话</div>
       ${options}
       <button class="draw-btn pick-confirm" id="confirmPickBtn" ${pickedIdx === null ? 'disabled' : ''}>就选这一句</button>
@@ -1105,6 +1549,58 @@
     confirmBtn.addEventListener('click', confirmPick);
   }
 
+  // 当天更新页面前就已经选好签的旧记录：补抽一份通用的小建议，不让页面空着
+  function ensureExtras() {
+    if (daily && !daily.extras) {
+      daily.weather = daily.weather || null;
+      daily.mood = daily.mood || null;
+      daily.extras = drawExtras(daily.weather, daily.mood);
+      daily.actionDone = false;
+      saveDaily();
+    }
+  }
+
+  function renderExtras() {
+    const box = document.getElementById('extras');
+    const sumEl = document.getElementById('todaySummary');
+    sumEl.textContent = summaryText(daily);
+    const ex = daily && daily.extras;
+    if (!ex) { box.innerHTML = ''; return; }
+
+    let html = '';
+    if (ex.action) {
+      const done = !!daily.actionDone;
+      html += `
+        <div class="action-card${done ? ' done' : ''}">
+          <div class="action-label">🌅 起床小行动</div>
+          <div class="action-text">${escapeHtml(ex.action)}</div>
+          <button class="action-done-btn" id="actionDoneBtn">${done ? '已完成 ✓ 今天已经赢了一小步' : '做完了'}</button>
+        </div>`;
+    }
+    const cd = daily.candidates && daily.candidates[daily.chosen];
+    const colorCard = cd ? `
+        <div class="extra-card lucky-card" style="grid-column:1 / -1; background:${cd.colorHex}; color:${contrastTextColor(cd.colorHex)}; border-color:rgba(30,43,79,0.10); box-shadow:0 12px 28px -14px rgba(${(c => c.r + ',' + c.g + ',' + c.b)(hexToRgb(cd.colorHex))},0.9); animation-delay:0.05s">
+          <div class="extra-label" style="color:inherit; opacity:.85">🎨 今日幸运色</div>
+          <div class="lucky-card-name">${escapeHtml(cd.colorName)}</div>
+        </div>` : '';
+    const cards = colorCard + LIB_CATS.filter(c => c.key !== 'action' && ex[c.key]).map((c, i) => `
+        <div class="extra-card" style="animation-delay:${0.12 + i * 0.08}s">
+          <div class="extra-label">${c.icon} ${c.label}</div>
+          <div class="extra-text">${escapeHtml(ex[c.key])}</div>
+        </div>`).join('');
+    if (cards) html += `<div class="extras-grid">${cards}</div>`;
+    box.innerHTML = html;
+
+    const doneBtn = document.getElementById('actionDoneBtn');
+    if (doneBtn) {
+      doneBtn.addEventListener('click', () => {
+        daily.actionDone = !daily.actionDone;
+        saveDaily();
+        renderExtras();
+      });
+    }
+  }
+
   // 已选定 → 显示金句页；还没选定 → 显示抽签页
   function enterMain() {
     const chosen = daily && daily.chosen !== null ? daily.candidates[daily.chosen] : null;
@@ -1112,6 +1608,8 @@
       currentMessageObj = { text: chosen.text, reference: chosen.reference };
       currentColorObj = { name: chosen.colorName, hex: chosen.colorHex };
       renderSlip(currentMessageObj, currentColorObj);
+      ensureExtras();
+      renderExtras();
       showView('home');
     } else {
       if (daily && daily.chosen !== null) daily = null; // 存档异常时当作还没抽
@@ -1187,12 +1685,13 @@
     ctx.closePath();
   }
 
-  function computeCardLayout(W, scale, msgText, reference, noteText) {
+  function computeCardLayout(W, scale, msgText, reference, noteText, extraItems) {
     const measure = document.createElement('canvas').getContext('2d');
     const f = {
       title: 19 * scale, date: 15 * scale, label: 12 * scale,
       msg: 28 * scale, ref: 16 * scale, colorLabel: 22 * scale,
-      note: 20 * scale, noteEmpty: 17 * scale
+      note: 20 * scale, noteEmpty: 17 * scale,
+      extra: 17 * scale, extraLabel: 12 * scale
     };
     const gap = (n) => Math.round(n * scale);
 
@@ -1216,7 +1715,27 @@
     const yRefLine = y;
     y += gap(26); const yColorTop = y;
     const colorBarH = gap(56);
-    y += colorBarH + gap(34); const yDivider = y;
+    y += colorBarH;
+
+    // 幸运物 / 穿搭 / 美食 / 小确幸：2 列小卡片
+    extraItems = extraItems || [];
+    const exGap = gap(10), exPadY = gap(11), exLabelH = gap(22), exLineH = gap(23);
+    const exBoxW = W - gap(120);
+    const exTileW = (exBoxW - exGap) / 2;
+    measure.font = `400 ${f.extra}px "Noto Serif SC", serif`;
+    const exTiles = extraItems.map(it => ({ ...it, lines: wrapCanvasText(measure, it.text, exTileW - gap(28)).slice(0, 3) }));
+    const exRows = [];
+    for (let i = 0; i < exTiles.length; i += 2) {
+      const row = exTiles.slice(i, i + 2);
+      const maxLines = Math.max(...row.map(t => t.lines.length));
+      exRows.push({ tiles: row, h: exPadY * 2 + exLabelH + maxLines * exLineH });
+    }
+    let yExtrasTop = 0;
+    if (exRows.length) {
+      y += gap(14); yExtrasTop = y;
+      y += exRows.reduce((sum, r) => sum + r.h, 0) + exGap * (exRows.length - 1);
+    }
+    y += gap(30); const yDivider = y;
     y += gap(30); const yNoteLabel = y;
 
     const notePadY = gap(18), noteLineHeight = gap(30);
@@ -1226,7 +1745,7 @@
     y += noteBoxH;
     y += gap(40);
 
-    return { rawH: y, msgLines, noteLines, f, gap, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColorTop, colorBarH, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight };
+    return { rawH: y, exRows, yExtrasTop, exGap, exPadY, exLabelH, exLineH, exTileW, exBoxW, msgLines, noteLines, f, gap, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColorTop, colorBarH, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight };
   }
 
   async function generateCard() {
@@ -1244,13 +1763,23 @@
     const FIXED_H = Math.round(W * 4 / 3); // 3:4 比例
     const noteText = noteInput.value.trim();
 
-    // 先按原始字号排版，若内容偏短就整体放大字号/间距，让内容尽量撑满画面（留白不超过 1/3）
+    // 幸运物 / 穿搭 / 美食 / 小确幸（起床小行动不上卡片）
+    const ex = (daily && daily.extras) || {};
+    const extraItems = LIB_CATS.filter(c => c.key !== 'action' && ex[c.key])
+      .map(c => ({ icon: c.icon, label: c.label, text: ex[c.key] }));
+    const doLayout = (sc) => computeCardLayout(W, sc, currentMessageObj.text, currentMessageObj.reference, noteText, extraItems);
+
+    // 先按原始字号排版：内容偏长就整体缩小，偏短就放大，让内容撑满 3:4 的画面（留白不超过 1/3）
     let contentScale = 1;
-    let layout = computeCardLayout(W, contentScale, currentMessageObj.text, currentMessageObj.reference, noteText);
+    let layout = doLayout(contentScale);
+    for (let i = 0; i < 6 && layout.rawH > FIXED_H && contentScale > 0.6; i++) {
+      contentScale = Math.max(0.6, contentScale * FIXED_H / layout.rawH * 0.98);
+      layout = doLayout(contentScale);
+    }
     const targetFill = FIXED_H * (2 / 3);
     if (layout.rawH < targetFill) {
       contentScale = Math.min(1.8, targetFill / layout.rawH);
-      layout = computeCardLayout(W, contentScale, currentMessageObj.text, currentMessageObj.reference, noteText);
+      layout = doLayout(contentScale);
     }
 
     let topShift = Math.floor((FIXED_H - layout.rawH) / 2);
@@ -1263,7 +1792,7 @@
     const ctx = cardCanvas.getContext('2d');
     ctx.scale(dpr, dpr);
 
-    const { f, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColorTop, colorBarH, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight, msgLines, noteLines } = layout;
+    const { exRows, yExtrasTop, exGap, exPadY, exLabelH, exLineH, exTileW, exBoxW, f, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColorTop, colorBarH, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight, msgLines, noteLines } = layout;
     const lucky = hexToRgb(currentColorObj.hex);
     const luckyRgb = `${lucky.r},${lucky.g},${lucky.b}`;
 
@@ -1334,6 +1863,32 @@
     ctx.textBaseline = 'middle';
     ctx.fillText('今日幸运色 · ' + currentColorObj.name, W / 2, yColorTop + topShift + colorBarH / 2);
     ctx.textBaseline = 'alphabetic';
+
+    // 随机小项目：2 列小卡片（左对齐）
+    if (exRows.length) {
+      let ry = yExtrasTop + topShift;
+      const x0 = (W - exBoxW) / 2;
+      ctx.textAlign = 'left';
+      exRows.forEach(row => {
+        row.tiles.forEach((t, ci) => {
+          const tx = x0 + ci * (exTileW + exGap);
+          drawRoundedRect(ctx, tx, ry, exTileW, row.h, 12);
+          ctx.fillStyle = 'rgba(255,255,255,0.82)';
+          ctx.fill();
+          ctx.strokeStyle = `rgba(${luckyRgb},0.55)`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#8A5200';
+          ctx.font = `600 ${f.extraLabel}px "Noto Sans SC", sans-serif`;
+          ctx.fillText(`${t.icon} ${t.label}`, tx + 14 * contentScale, ry + exPadY + exLabelH * 0.62);
+          ctx.fillStyle = '#1E2B4F';
+          ctx.font = `400 ${f.extra}px "Noto Serif SC", serif`;
+          t.lines.forEach((line, li) => ctx.fillText(line, tx + 14 * contentScale, ry + exPadY + exLabelH + exLineH * 0.78 + li * exLineH));
+        });
+        ry += row.h + exGap;
+      });
+      ctx.textAlign = 'center';
+    }
 
     // 分隔线
     ctx.strokeStyle = 'rgba(138,82,0,0.3)';
@@ -1605,8 +2160,195 @@
     }
   }
 
+  // --- 随机内容词库编辑页 ---
+  const libTabs = document.getElementById('libTabs');
+  const libTitle = document.getElementById('libTitle');
+  const libList = document.getElementById('libList');
+  const libNewText = document.getElementById('libNewText');
+  const libNewWeather = document.getElementById('libNewWeather');
+  const libNewMood = document.getElementById('libNewMood');
+  const libAddBtn = document.getElementById('libAddBtn');
+  const libStatus = document.getElementById('libStatus');
+  const exportLibBtn = document.getElementById('exportLibBtn');
+  const importLibBtn = document.getElementById('importLibBtn');
+  const resetLibBtn = document.getElementById('resetLibBtn');
+  const importLibFile = document.getElementById('importLibFile');
+  let libCat = 'action';
+  let editingLibId = null;
+  let editW = new Set();
+  let editM = new Set();
+  const newW = new Set();
+  const newM = new Set();
+
+  function renderTagPicker(el, options, selected) {
+    el.innerHTML = options.map(o => `<button type="button" class="tag-chip${selected.has(o.key) ? ' selected' : ''}" data-key="${o.key}">${o.icon} ${o.label}</button>`).join('');
+    el.querySelectorAll('.tag-chip').forEach(b => {
+      b.addEventListener('click', () => {
+        const k = b.dataset.key;
+        if (selected.has(k)) selected.delete(k); else selected.add(k);
+        b.classList.toggle('selected', selected.has(k));
+      });
+    });
+  }
+
+  function tagLine(it) {
+    const w = (it.weathers || []).map(k => optionLabel(WEATHERS, k)).filter(Boolean);
+    const m = (it.moods || []).map(k => optionLabel(MOODS, k)).filter(Boolean);
+    if (!w.length && !m.length) return '通用';
+    return [w.join(' '), m.join(' ')].filter(Boolean).join(' · ');
+  }
+
+  function renderLibrary() {
+    const cat = LIB_CATS.find(c => c.key === libCat);
+    const items = library[libCat] || [];
+
+    libTabs.innerHTML = LIB_CATS.map(c =>
+      `<button class="lib-tab${c.key === libCat ? ' active' : ''}" data-key="${c.key}">${c.icon} ${c.name} · ${(library[c.key] || []).length}</button>`
+    ).join('');
+    libTabs.querySelectorAll('.lib-tab').forEach(b => {
+      b.addEventListener('click', () => { libCat = b.dataset.key; editingLibId = null; renderLibrary(); });
+    });
+
+    libTitle.textContent = `${cat.name}（${items.length} 条）`;
+    libNewText.placeholder = cat.hint;
+
+    libList.innerHTML = '';
+    if (items.length === 0) {
+      libList.innerHTML = '<div class="status">这一类还没有内容，在下方添加第一条吧。没有内容时，首页不会显示这一项。</div>';
+    }
+    items.forEach(it => {
+      const row = document.createElement('div');
+      if (editingLibId === it.id) {
+        row.className = 'msg-row editing';
+        row.innerHTML = `
+          <div class="field-label">内容</div>
+          <textarea class="add-input lib-edit-text" rows="2">${escapeHtml(it.text)}</textarea>
+          <div class="field-label">适合的天气（不选 = 通用）</div>
+          <div class="tag-picker lib-edit-w"></div>
+          <div class="field-label">适合的心情（不选 = 通用）</div>
+          <div class="tag-picker lib-edit-m"></div>
+          <div class="edit-actions">
+            <button class="cancel-btn" data-action="cancel">取消</button>
+            <button class="save-btn" data-action="save">保存</button>
+          </div>`;
+        libList.appendChild(row);
+        renderTagPicker(row.querySelector('.lib-edit-w'), WEATHERS, editW);
+        renderTagPicker(row.querySelector('.lib-edit-m'), MOODS, editM);
+        row.querySelector('[data-action="cancel"]').addEventListener('click', () => { editingLibId = null; renderLibrary(); });
+        row.querySelector('[data-action="save"]').addEventListener('click', () => {
+          const text = row.querySelector('.lib-edit-text').value.trim();
+          if (!text) return;
+          it.text = text;
+          it.weathers = [...editW];
+          it.moods = [...editM];
+          editingLibId = null;
+          renderLibrary();
+          persistLibrary();
+        });
+      } else {
+        row.className = 'msg-row';
+        row.innerHTML = `
+          <div class="msg-text-wrap">
+            <div class="msg-text">${escapeHtml(it.text)}</div>
+            <div class="lib-tags">${escapeHtml(tagLine(it))}</div>
+          </div>
+          <div class="row-actions">
+            <button class="edit-btn" title="编辑">编辑</button>
+            <button class="del-btn" title="删除">✕</button>
+          </div>`;
+        libList.appendChild(row);
+        row.querySelector('.edit-btn').addEventListener('click', () => {
+          editingLibId = it.id;
+          editW = new Set(it.weathers || []);
+          editM = new Set(it.moods || []);
+          renderLibrary();
+        });
+        row.querySelector('.del-btn').addEventListener('click', () => {
+          library[libCat] = library[libCat].filter(x => x.id !== it.id);
+          renderLibrary();
+          persistLibrary();
+        });
+      }
+    });
+
+    renderTagPicker(libNewWeather, WEATHERS, newW);
+    renderTagPicker(libNewMood, MOODS, newM);
+  }
+
+  function persistLibrary() {
+    libStatus.textContent = saveLibrary() ? '' : '保存失败，请重试。';
+  }
+
+  function addLibItem() {
+    const text = libNewText.value.trim();
+    if (!text) return;
+    library[libCat].push({ id: uid(), text, weathers: [...newW], moods: [...newM] });
+    libNewText.value = '';
+    newW.clear();
+    newM.clear();
+    renderLibrary();
+    persistLibrary();
+  }
+
+  function exportLibrary() {
+    const out = {};
+    LIB_CATS.forEach(c => {
+      out[c.key] = (library[c.key] || []).map(it => ({ text: it.text, weathers: it.weathers || [], moods: it.moods || [] }));
+    });
+    downloadJson(out, `每日金句_随机内容备份_${todayDisplay().replace(/\s+/g, '')}.json`);
+  }
+
+  async function importLibraryFromFile(file) {
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式不对');
+      const wKeys = WEATHERS.map(w => w.key), mKeys = MOODS.map(m => m.key);
+      const incoming = {};
+      let total = 0;
+      LIB_CATS.forEach(c => {
+        const arr = Array.isArray(parsed[c.key]) ? parsed[c.key] : [];
+        incoming[c.key] = arr
+          .filter(it => it && typeof it.text === 'string' && it.text.trim())
+          .map(it => ({
+            id: uid(),
+            text: it.text.trim(),
+            weathers: (Array.isArray(it.weathers) ? it.weathers : []).filter(k => wKeys.includes(k)),
+            moods: (Array.isArray(it.moods) ? it.moods : []).filter(k => mKeys.includes(k))
+          }));
+        total += incoming[c.key].length;
+      });
+      if (total === 0) throw new Error('没有可导入的内容');
+
+      const replace = confirm(`在备份文件中找到 ${total} 条随机内容。\n\n点"确定"将替换对应分类的现有内容（文件里没有的分类保持不变），点"取消"将追加到现有内容后面。`);
+      LIB_CATS.forEach(c => {
+        if (replace) {
+          if (incoming[c.key].length) library[c.key] = incoming[c.key];
+        } else {
+          library[c.key] = (library[c.key] || []).concat(incoming[c.key]);
+        }
+      });
+      editingLibId = null;
+      renderLibrary();
+      persistLibrary();
+      libStatus.textContent = `已导入 ${total} 条随机内容`;
+    } catch (err) {
+      console.error(err);
+      libStatus.textContent = '导入失败，请确认文件是本应用导出的 JSON 备份';
+    }
+  }
+
+  function resetLibrary() {
+    if (!confirm('恢复默认内容会替换现有的全部随机内容（包括你自己添加和修改的），确定吗？\n建议先导出备份。')) return;
+    library = buildDefaultLibrary();
+    editingLibId = null;
+    renderLibrary();
+    persistLibrary();
+    libStatus.textContent = '已恢复默认内容';
+  }
+
   async function init() {
     await Promise.all([loadMessages(), loadColors()]);
+    loadLibrary();
     initNoteBox();
     loadDaily();
     renderMessageEditor();
@@ -1649,6 +2391,16 @@
   });
   document.getElementById('backFromColors').addEventListener('click', enterMain);
   document.getElementById('backFromBrowse').addEventListener('click', enterMain);
+  document.getElementById('backFromLibrary').addEventListener('click', () => { editingLibId = null; enterMain(); });
+
+  libAddBtn.addEventListener('click', addLibItem);
+  exportLibBtn.addEventListener('click', exportLibrary);
+  importLibBtn.addEventListener('click', () => importLibFile.click());
+  importLibFile.addEventListener('change', () => {
+    if (importLibFile.files[0]) importLibraryFromFile(importLibFile.files[0]);
+    importLibFile.value = '';
+  });
+  resetLibBtn.addEventListener('click', resetLibrary);
 
   // 页面一直开着、或手机从后台切回来时，检查是否已经过了凌晨 4 点
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewDay(); });
