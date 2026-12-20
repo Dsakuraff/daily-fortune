@@ -618,6 +618,39 @@
     justify-content: space-between;
     padding: 9px 16px;
   }
+  .extra-card.lucky-card {
+    position: relative;
+    overflow: hidden;
+    border-width: 2px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.5) inset,
+      0 0 14px 2px rgba(var(--g),0.65),
+      0 0 38px 8px rgba(var(--g),0.38);
+    animation: pickIn 0.45s cubic-bezier(.2,.8,.2,1) 0.05s forwards,
+               luckyGlow 2.6s ease-in-out 0.6s infinite;
+  }
+  /* 一道缓缓扫过的光 */
+  .extra-card.lucky-card::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: -40%;
+    width: 30%;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%);
+    transform: skewX(-18deg);
+    animation: luckySweep 4.2s ease-in-out 1s infinite;
+    pointer-events: none;
+  }
+  @keyframes luckyGlow {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,0.5) inset, 0 0 12px 1px rgba(var(--g),0.55), 0 0 30px 5px rgba(var(--g),0.3); }
+    50%      { box-shadow: 0 0 0 1px rgba(255,255,255,0.6) inset, 0 0 20px 4px rgba(var(--g),0.85), 0 0 52px 14px rgba(var(--g),0.5); }
+  }
+  @keyframes luckySweep {
+    0%, 55% { left: -40%; }
+    100%    { left: 130%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .extra-card.lucky-card, .extra-card.lucky-card::after { animation: pickIn 0.01s forwards; }
+  }
   .lucky-card-name {
     font-family: 'Noto Serif SC', serif;
     font-size: 20px;
@@ -882,15 +915,6 @@
 
     <div class="note-hint" style="text-align:center;">今天的签已选定，明天凌晨 4 点后可以再抽一次</div>
 
-    <div class="note-box">
-      <div class="note-header">
-        <div class="note-title">今日随笔</div>
-        <div class="note-date" id="noteDate"></div>
-      </div>
-      <textarea class="note-input" id="noteInput" rows="3" placeholder="写下今天想完成的一件事，或此刻的心情……"></textarea>
-      <div class="note-hint">随笔内容不会被保存，仅用于生成今日的卡片图片</div>
-    </div>
-
     <button class="draw-btn card-btn" id="generateCardBtn">生成今日幸运签</button>
 
     <div class="footer-row">
@@ -1042,8 +1066,6 @@
   let currentMessageObj = null;
   let currentColorObj = null;
 
-  const noteInput = document.getElementById('noteInput');
-  const noteDateEl = document.getElementById('noteDate');
   const generateCardBtn = document.getElementById('generateCardBtn');
   const cardCanvas = document.getElementById('cardCanvas');
   const cardImg = document.getElementById('cardImg');
@@ -1383,10 +1405,23 @@
     return o ? `${o.icon} ${o.label}` : '';
   }
 
+  // 抽签那一刻的时间（本地时间 HH:MM），用来记录起床 / 打开页面时的状态
+  function stampText(d) {
+    if (!d || !d.time) return '';
+    const t = new Date(d.time);
+    return String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  }
+
+  function stateParts(d) {
+    return [optionLabel(WEATHERS, d && d.weather), optionLabel(MOODS, d && d.mood)].filter(Boolean);
+  }
+
   function summaryText(d) {
     if (!d) return '';
-    const parts = [optionLabel(WEATHERS, d.weather), optionLabel(MOODS, d.mood)].filter(Boolean);
-    return parts.length ? '今天 ' + parts.join(' · ') : '';
+    const parts = stateParts(d);
+    if (!parts.length) return '';
+    const stamp = stampText(d);
+    return '当下' + (stamp ? ' ' + stamp : '') + ' · ' + parts.join(' · ');
   }
 
   // 单选 chip 组：点一下选中，再点一下取消
@@ -1460,6 +1495,7 @@
       chosen: null,
       weather: pendingWeather,
       mood: pendingMood,
+      time: Date.now(),
       extras: drawExtras(pendingWeather, pendingMood),
       actionDone: false,
       candidates: msgs.map((m, i) => {
@@ -1499,9 +1535,9 @@
       pickStage.innerHTML = `
         <div class="slip">
           <div class="slip-mark">今日签筒</div>
-          <div class="pick-heading">先选今天的天气和心情，再抽一支签</div>
+          <div class="pick-heading">先选当下的天气和心情，再抽一支签</div>
           <div class="state-block">
-            <div class="state-label">今天的天气</div>
+            <div class="state-label">当下的天气</div>
             <div class="chip-grid cols-4" id="weatherChips">${WEATHERS.map(o => chip(o, pendingWeather)).join('')}</div>
           </div>
           <div class="state-block">
@@ -1579,7 +1615,7 @@
     }
     const cd = daily.candidates && daily.candidates[daily.chosen];
     const colorCard = cd ? `
-        <div class="extra-card lucky-card" style="grid-column:1 / -1; background:${cd.colorHex}; color:${contrastTextColor(cd.colorHex)}; border-color:rgba(30,43,79,0.10); box-shadow:0 12px 28px -14px rgba(${(c => c.r + ',' + c.g + ',' + c.b)(hexToRgb(cd.colorHex))},0.9); animation-delay:0.05s">
+        <div class="extra-card lucky-card" style="grid-column:1 / -1; background:${cd.colorHex}; color:${contrastTextColor(cd.colorHex)}; border-color:rgba(255,255,255,0.7); --g:${(c => c.r + ',' + c.g + ',' + c.b)(hexToRgb(cd.colorHex))}">
           <div class="extra-label" style="color:inherit; opacity:.85">🎨 今日幸运色</div>
           <div class="lucky-card-name">${escapeHtml(cd.colorName)}</div>
         </div>` : '';
@@ -1620,24 +1656,18 @@
     }
   }
 
-  // 过了凌晨 4 点：清空昨天的抽签结果和随笔，回到抽签页
+  // 过了凌晨 4 点：清空昨天的抽签结果，回到抽签页
   function checkNewDay() {
     if (dayKey() === loadedDay) return;
     loadDaily();
-    noteInput.value = '';
-    initNoteBox();
     if (['pick', 'home', 'card'].includes(currentView)) enterMain();
   }
 
-  // --- 今日随笔（不做持久化保存，仅用于生成卡片） ---
+  // --- 日期显示 ---
   function todayDisplay() {
     const d = logicalNow();
     const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
     return `${d.getMonth() + 1}月${d.getDate()}日 ${weekdays[d.getDay()]}`;
-  }
-
-  function initNoteBox() {
-    noteDateEl.textContent = todayDisplay();
   }
 
   // --- 生成卡片图片 ---
@@ -1648,12 +1678,19 @@
       let line = '';
       for (const ch of paragraph) {
         const test = line + ch;
-        if (ctx.measureText(test).width > maxWidth && line !== '') {
+        // 标点不放在行首：遇到句读符号就让它挤在上一行末尾
+        if (ctx.measureText(test).width > maxWidth && line !== '' && !'，。！？；：、）》」』”’…,.!?;:)'.includes(ch)) {
           lines.push(line);
           line = ch;
         } else {
           line = test;
         }
+      }
+      // 末行只剩一个字时，从上一行借一个字下来，避免“孤字”
+      if (line.length === 1 && lines.length && lines[lines.length - 1].length > 3 && !'，。！？；：、'.includes(line)) {
+        const prev = lines.pop();
+        lines.push(prev.slice(0, -1));
+        line = prev.slice(-1) + line;
       }
       if (line) lines.push(line);
     });
@@ -1685,12 +1722,11 @@
     ctx.closePath();
   }
 
-  function computeCardLayout(W, scale, msgText, reference, noteText, extraItems) {
+  function computeCardLayout(W, scale, msgText, reference, extraItems, stateText) {
     const measure = document.createElement('canvas').getContext('2d');
     const f = {
       title: 19 * scale, date: 15 * scale, label: 12 * scale,
       msg: 28 * scale, ref: 16 * scale, colorLabel: 22 * scale,
-      note: 20 * scale, noteEmpty: 17 * scale,
       extra: 17 * scale, extraLabel: 12 * scale
     };
     const gap = (n) => Math.round(n * scale);
@@ -1698,16 +1734,11 @@
     measure.font = `500 ${f.msg}px "Noto Serif SC", serif`;
     const msgLines = wrapCanvasText(measure, msgText, W - gap(140));
 
-    measure.font = `400 ${f.note}px "Noto Serif SC", serif`;
-    const rawNoteLines = wrapCanvasText(measure, noteText || '今天没有留下随笔', W - gap(200));
-    const maxNoteLines = 5;
-    const noteLines = rawNoteLines.slice(0, maxNoteLines).map((line, i) =>
-      (i === maxNoteLines - 1 && rawNoteLines.length > maxNoteLines) ? line + '……' : line
-    );
-
     let y = gap(64);
     y += gap(22); const yTitle = y;
     y += gap(26); const yDate = y;
+    let yState = 0;
+    if (stateText) { y += gap(30); yState = y; }
     y += gap(44); const yMsgLabel = y;
     y += gap(30); const yMsgStart = y;
     y += (msgLines.length - 1) * gap(38);
@@ -1735,17 +1766,9 @@
       y += gap(14); yExtrasTop = y;
       y += exRows.reduce((sum, r) => sum + r.h, 0) + exGap * (exRows.length - 1);
     }
-    y += gap(30); const yDivider = y;
-    y += gap(30); const yNoteLabel = y;
+    y += gap(56);
 
-    const notePadY = gap(18), noteLineHeight = gap(30);
-    const noteBoxW = W - gap(120);
-    const noteBoxH = noteLines.length * noteLineHeight + notePadY * 2;
-    y += gap(20); const yNoteBoxTop = y;
-    y += noteBoxH;
-    y += gap(40);
-
-    return { rawH: y, exRows, yExtrasTop, exGap, exPadY, exLabelH, exLineH, exTileW, exBoxW, msgLines, noteLines, f, gap, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColorTop, colorBarH, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight };
+    return { rawH: y, yState, exRows, yExtrasTop, exGap, exPadY, exLabelH, exLineH, exTileW, exBoxW, msgLines, f, gap, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColorTop, colorBarH };
   }
 
   async function generateCard() {
@@ -1761,13 +1784,15 @@
     const W = 750;
     const dpr = 2;
     const FIXED_H = Math.round(W * 4 / 3); // 3:4 比例
-    const noteText = noteInput.value.trim();
 
     // 幸运物 / 穿搭 / 美食 / 小确幸（起床小行动不上卡片）
     const ex = (daily && daily.extras) || {};
     const extraItems = LIB_CATS.filter(c => c.key !== 'action' && ex[c.key])
       .map(c => ({ icon: c.icon, label: c.label, text: ex[c.key] }));
-    const doLayout = (sc) => computeCardLayout(W, sc, currentMessageObj.text, currentMessageObj.reference, noteText, extraItems);
+    const stateParts_ = stateParts(daily);
+    const stamp = stampText(daily);
+    const stateText = stateParts_.length ? stateParts_.join('  ·  ') : '';
+    const doLayout = (sc) => computeCardLayout(W, sc, currentMessageObj.text, currentMessageObj.reference, extraItems, stateText);
 
     // 先按原始字号排版：内容偏长就整体缩小，偏短就放大，让内容撑满 3:4 的画面（留白不超过 1/3）
     let contentScale = 1;
@@ -1776,7 +1801,7 @@
       contentScale = Math.max(0.6, contentScale * FIXED_H / layout.rawH * 0.98);
       layout = doLayout(contentScale);
     }
-    const targetFill = FIXED_H * (2 / 3);
+    const targetFill = FIXED_H * 0.8;
     if (layout.rawH < targetFill) {
       contentScale = Math.min(1.8, targetFill / layout.rawH);
       layout = doLayout(contentScale);
@@ -1792,7 +1817,7 @@
     const ctx = cardCanvas.getContext('2d');
     ctx.scale(dpr, dpr);
 
-    const { exRows, yExtrasTop, exGap, exPadY, exLabelH, exLineH, exTileW, exBoxW, f, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColorTop, colorBarH, yDivider, yNoteLabel, yNoteBoxTop, noteBoxH, noteBoxW, notePadY, noteLineHeight, msgLines, noteLines } = layout;
+    const { yState, exRows, yExtrasTop, exGap, exPadY, exLabelH, exLineH, exTileW, exBoxW, f, yTitle, yDate, yMsgLabel, yMsgStart, yRefLine, yColorTop, colorBarH, msgLines } = layout;
     const lucky = hexToRgb(currentColorObj.hex);
     const luckyRgb = `${lucky.r},${lucky.g},${lucky.b}`;
 
@@ -1835,7 +1860,14 @@
     // 日期
     ctx.fillStyle = '#5A6788';
     ctx.font = `400 ${f.date}px "Noto Sans SC", sans-serif`;
-    ctx.fillText(todayDisplay(), W / 2, yDate + topShift);
+    ctx.fillText(todayDisplay() + (stamp ? '  ' + stamp : ''), W / 2, yDate + topShift);
+
+    // 当下的天气 / 心情
+    if (stateText) {
+      ctx.fillStyle = '#8A5200';
+      ctx.font = `600 ${16 * contentScale}px "Noto Sans SC", sans-serif`;
+      ctx.fillText(stateText, W / 2, yState + topShift);
+    }
 
     // 今日寄语标签
     ctx.fillStyle = '#5A6788';
@@ -1855,7 +1887,7 @@
     }
 
     // 幸运色色带：整条填充幸运色，色名用大号字
-    drawRoundedRect(ctx, (W - noteBoxW) / 2, yColorTop + topShift, noteBoxW, colorBarH, 14);
+    drawRoundedRect(ctx, (W - exBoxW) / 2, yColorTop + topShift, exBoxW, colorBarH, 14);
     ctx.fillStyle = currentColorObj.hex;
     ctx.fill();
     ctx.fillStyle = contrastTextColor(currentColorObj.hex);
@@ -1889,33 +1921,6 @@
       });
       ctx.textAlign = 'center';
     }
-
-    // 分隔线
-    ctx.strokeStyle = 'rgba(138,82,0,0.3)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(90, yDivider + topShift);
-    ctx.lineTo(W - 90, yDivider + topShift);
-    ctx.stroke();
-
-    // 今日随笔标签
-    ctx.fillStyle = '#8A5200';
-    ctx.font = `600 ${f.label}px "Noto Sans SC", sans-serif`;
-    ctx.fillText('今 日 随 笔', W / 2, yNoteLabel + topShift);
-
-    // 随笔背景框（用抽到的幸运色）
-    drawRoundedRect(ctx, (W - noteBoxW) / 2, yNoteBoxTop + topShift, noteBoxW, noteBoxH, 14);
-    ctx.fillStyle = currentColorObj.hex;
-    ctx.fill();
-
-    const noteTextColor = contrastTextColor(currentColorObj.hex);
-    ctx.fillStyle = noteTextColor;
-    ctx.font = noteText ? `400 ${f.note}px "Noto Serif SC", serif` : `italic 400 ${f.noteEmpty}px "Noto Serif SC", serif`;
-    if (!noteText) ctx.globalAlpha = 0.75;
-    noteLines.forEach((line, i) => {
-      ctx.fillText(line, W / 2, yNoteBoxTop + topShift + notePadY + noteLineHeight * 0.72 + i * noteLineHeight);
-    });
-    ctx.globalAlpha = 1;
 
     const dataUrl = cardCanvas.toDataURL('image/png');
     cardImg.src = dataUrl;
@@ -2349,7 +2354,6 @@
   async function init() {
     await Promise.all([loadMessages(), loadColors()]);
     loadLibrary();
-    initNoteBox();
     loadDaily();
     renderMessageEditor();
     renderColorEditor();
