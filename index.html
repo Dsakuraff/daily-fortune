@@ -574,7 +574,8 @@
     border-left-color: #2E9B73;
   }
   .action-label { font-size: 11px; letter-spacing: 0.28em; color: var(--sun-ink); }
-  .action-card.done .action-label { color: #1F7A5A; }
+  .action-card.done .action-label { color: var(--sun-ink); }
+  .action-done-btn:disabled { cursor: default; }
   .action-text {
     font-family: 'Noto Serif SC', serif;
     font-size: 19px;
@@ -594,7 +595,7 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .action-card.done .action-done-btn { background: #1F7A5A; border-color: #1F7A5A; color: #ffffff; }
+
 
   .extras-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .extra-card {
@@ -968,12 +969,12 @@
       <div class="status" id="libStatus"></div>
 
       <div class="backup-row">
-        <button class="backup-btn" id="exportLibBtn">导出为 JSON 备份</button>
-        <button class="backup-btn" id="importLibBtn">从备份导入</button>
+        <button class="backup-btn" id="exportLibBtn">导出全部备份</button>
+        <button class="backup-btn" id="importLibBtn">导入备份</button>
         <button class="backup-btn" id="resetLibBtn">恢复默认内容</button>
         <input type="file" id="importLibFile" accept="application/json,.json" style="display:none">
       </div>
-      <div class="backup-hint">备份包含全部五类随机内容及其天气、心情标签</div>
+      <div class="backup-hint">备份包含寄语、幸运色和随机内容（含天气、心情标签），三个页面导出的是同一份</div>
     </div>
   </div>
 
@@ -996,11 +997,11 @@
       <div class="status" id="status"></div>
 
       <div class="backup-row">
-        <button class="backup-btn" id="exportMsgBtn">导出为 JSON 备份</button>
-        <button class="backup-btn" id="importMsgBtn">从备份导入</button>
+        <button class="backup-btn" id="exportMsgBtn">导出全部备份</button>
+        <button class="backup-btn" id="importMsgBtn">导入备份</button>
         <input type="file" id="importMsgFile" accept="application/json,.json" style="display:none">
       </div>
-      <div class="backup-hint">浏览器数据被清除后，可以用导出的备份文件恢复寄语</div>
+      <div class="backup-hint">备份包含寄语、幸运色和随机内容，三个页面导出的是同一份</div>
     </div>
   </div>
 
@@ -1023,11 +1024,11 @@
       <div class="status" id="colorStatus"></div>
 
       <div class="backup-row">
-        <button class="backup-btn" id="exportColorBtn">导出为 JSON 备份</button>
-        <button class="backup-btn" id="importColorBtn">从备份导入</button>
+        <button class="backup-btn" id="exportColorBtn">导出全部备份</button>
+        <button class="backup-btn" id="importColorBtn">导入备份</button>
         <input type="file" id="importColorFile" accept="application/json,.json" style="display:none">
       </div>
-      <div class="backup-hint">浏览器数据被清除后，可以用导出的备份文件恢复颜色</div>
+      <div class="backup-hint">备份包含寄语、幸运色和随机内容，三个页面导出的是同一份</div>
     </div>
   </div>
 
@@ -1606,11 +1607,14 @@
     let html = '';
     if (ex.action) {
       const done = !!daily.actionDone;
+      const lc = daily.candidates && daily.candidates[daily.chosen];
+      const doneStyle = done && lc ? ` style="border-left-color:${lc.colorHex}; background:linear-gradient(135deg, rgba(${(c => c.r + ',' + c.g + ',' + c.b)(hexToRgb(lc.colorHex))},0.22), #FFFFFF 70%)"` : '';
+      const btnStyle = done && lc ? ` style="background:${lc.colorHex}; border-color:${lc.colorHex}; color:${contrastTextColor(lc.colorHex)}"` : '';
       html += `
-        <div class="action-card${done ? ' done' : ''}">
+        <div class="action-card${done ? ' done' : ''}"${doneStyle}>
           <div class="action-label">🌅 起床小行动</div>
           <div class="action-text">${escapeHtml(ex.action)}</div>
-          <button class="action-done-btn" id="actionDoneBtn">${done ? '已完成 ✓ 今天已经赢了一小步' : '做完了'}</button>
+          <button class="action-done-btn" id="actionDoneBtn"${btnStyle}${done ? ' disabled' : ''}>${done ? '已完成 ✓ 今天已经赢了一小步' : '做完了'}</button>
         </div>`;
     }
     const cd = daily.candidates && daily.candidates[daily.chosen];
@@ -1630,7 +1634,8 @@
     const doneBtn = document.getElementById('actionDoneBtn');
     if (doneBtn) {
       doneBtn.addEventListener('click', () => {
-        daily.actionDone = !daily.actionDone;
+        if (daily.actionDone) return;   // 完成后不能撤回
+        daily.actionDone = true;
         saveDaily();
         renderExtras();
       });
@@ -2047,33 +2052,6 @@
     URL.revokeObjectURL(url);
   }
 
-  function exportMessages() {
-    downloadJson(
-      messages.map(m => ({ text: m.text, reference: m.reference || '' })),
-      `每日金句_寄语备份_${todayDisplay().replace(/\s+/g, '')}.json`
-    );
-  }
-
-  async function importMessagesFromFile(file) {
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      if (!Array.isArray(parsed)) throw new Error('格式不对');
-      const cleaned = parsed
-        .filter(item => item && typeof item.text === 'string' && item.text.trim())
-        .map(item => ({ id: uid(), text: item.text.trim(), reference: (item.reference || '').trim() }));
-      if (cleaned.length === 0) throw new Error('没有可导入的内容');
-
-      const replace = confirm(`在备份文件中找到 ${cleaned.length} 条寄语。\n\n点"确定"将替换当前所有寄语，点"取消"将追加到现有寄语后面。`);
-      messages = replace ? cleaned : messages.concat(cleaned);
-      renderMessageEditor();
-      await saveMessages();
-      statusEl.textContent = `已导入 ${cleaned.length} 条寄语`;
-    } catch (err) {
-      console.error(err);
-      statusEl.textContent = '导入失败，请确认文件是本应用导出的 JSON 备份';
-    }
-  }
 
   // --- 幸运色 ---
   function renderColorEditor() {
@@ -2137,33 +2115,6 @@
     }
   }
 
-  function exportColors() {
-    downloadJson(
-      colors.map(c => ({ name: c.name, hex: c.hex })),
-      `每日金句_幸运色备份_${todayDisplay().replace(/\s+/g, '')}.json`
-    );
-  }
-
-  async function importColorsFromFile(file) {
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      if (!Array.isArray(parsed)) throw new Error('格式不对');
-      const cleaned = parsed
-        .filter(item => item && typeof item.name === 'string' && typeof item.hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(item.hex))
-        .map(item => ({ id: uid(), name: item.name.trim(), hex: item.hex }));
-      if (cleaned.length === 0) throw new Error('没有可导入的内容');
-
-      const replace = confirm(`在备份文件中找到 ${cleaned.length} 个颜色。\n\n点"确定"将替换当前所有颜色，点"取消"将追加到现有颜色后面。`);
-      colors = replace ? cleaned : colors.concat(cleaned);
-      renderColorEditor();
-      await saveColors();
-      colorStatusEl.textContent = `已导入 ${cleaned.length} 个颜色`;
-    } catch (err) {
-      console.error(err);
-      colorStatusEl.textContent = '导入失败，请确认文件是本应用导出的 JSON 备份';
-    }
-  }
 
   // --- 随机内容词库编辑页 ---
   const libTabs = document.getElementById('libTabs');
@@ -2295,52 +2246,6 @@
     persistLibrary();
   }
 
-  function exportLibrary() {
-    const out = {};
-    LIB_CATS.forEach(c => {
-      out[c.key] = (library[c.key] || []).map(it => ({ text: it.text, weathers: it.weathers || [], moods: it.moods || [] }));
-    });
-    downloadJson(out, `每日金句_随机内容备份_${todayDisplay().replace(/\s+/g, '')}.json`);
-  }
-
-  async function importLibraryFromFile(file) {
-    try {
-      const parsed = JSON.parse(await file.text());
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式不对');
-      const wKeys = WEATHERS.map(w => w.key), mKeys = MOODS.map(m => m.key);
-      const incoming = {};
-      let total = 0;
-      LIB_CATS.forEach(c => {
-        const arr = Array.isArray(parsed[c.key]) ? parsed[c.key] : [];
-        incoming[c.key] = arr
-          .filter(it => it && typeof it.text === 'string' && it.text.trim())
-          .map(it => ({
-            id: uid(),
-            text: it.text.trim(),
-            weathers: (Array.isArray(it.weathers) ? it.weathers : []).filter(k => wKeys.includes(k)),
-            moods: (Array.isArray(it.moods) ? it.moods : []).filter(k => mKeys.includes(k))
-          }));
-        total += incoming[c.key].length;
-      });
-      if (total === 0) throw new Error('没有可导入的内容');
-
-      const replace = confirm(`在备份文件中找到 ${total} 条随机内容。\n\n点"确定"将替换对应分类的现有内容（文件里没有的分类保持不变），点"取消"将追加到现有内容后面。`);
-      LIB_CATS.forEach(c => {
-        if (replace) {
-          if (incoming[c.key].length) library[c.key] = incoming[c.key];
-        } else {
-          library[c.key] = (library[c.key] || []).concat(incoming[c.key]);
-        }
-      });
-      editingLibId = null;
-      renderLibrary();
-      persistLibrary();
-      libStatus.textContent = `已导入 ${total} 条随机内容`;
-    } catch (err) {
-      console.error(err);
-      libStatus.textContent = '导入失败，请确认文件是本应用导出的 JSON 备份';
-    }
-  }
 
   function resetLibrary() {
     if (!confirm('恢复默认内容会替换现有的全部随机内容（包括你自己添加和修改的），确定吗？\n建议先导出备份。')) return;
@@ -2349,6 +2254,94 @@
     renderLibrary();
     persistLibrary();
     libStatus.textContent = '已恢复默认内容';
+  }
+
+  // --- 统一备份：寄语 + 幸运色 + 随机内容，在哪个页面导出 / 导入都是全部内容 ---
+  function exportAll() {
+    const lib = {};
+    LIB_CATS.forEach(c => {
+      lib[c.key] = (library[c.key] || []).map(it => ({ text: it.text, weathers: it.weathers || [], moods: it.moods || [] }));
+    });
+    downloadJson({
+      app: 'daily-fortune',
+      version: 2,
+      messages: messages.map(m => ({ text: m.text, reference: m.reference || '' })),
+      colors: colors.map(c => ({ name: c.name, hex: c.hex })),
+      library: lib
+    }, `每日金句_全部备份_${todayDisplay().replace(/\s+/g, '')}.json`);
+  }
+
+  function cleanMessages(arr) {
+    return (Array.isArray(arr) ? arr : [])
+      .filter(it => it && typeof it.text === 'string' && it.text.trim())
+      .map(it => ({ id: uid(), text: it.text.trim(), reference: (it.reference || '').trim() }));
+  }
+  function cleanColors(arr) {
+    return (Array.isArray(arr) ? arr : [])
+      .filter(it => it && typeof it.name === 'string' && typeof it.hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(it.hex))
+      .map(it => ({ id: uid(), name: it.name.trim(), hex: it.hex }));
+  }
+  function cleanLibrary(obj) {
+    const wKeys = WEATHERS.map(w => w.key), mKeys = MOODS.map(m => m.key);
+    const out = {};
+    LIB_CATS.forEach(c => {
+      const arr = obj && Array.isArray(obj[c.key]) ? obj[c.key] : [];
+      out[c.key] = arr
+        .filter(it => it && typeof it.text === 'string' && it.text.trim())
+        .map(it => ({
+          id: uid(),
+          text: it.text.trim(),
+          weathers: (Array.isArray(it.weathers) ? it.weathers : []).filter(k => wKeys.includes(k)),
+          moods: (Array.isArray(it.moods) ? it.moods : []).filter(k => mKeys.includes(k))
+        }));
+    });
+    return out;
+  }
+
+  async function importAllFromFile(file, statusTarget) {
+    try {
+      const parsed = JSON.parse(await file.text());
+      let inMsgs = [], inCols = [], inLib = null;
+      if (Array.isArray(parsed)) {
+        // 旧版备份：单独的寄语或幸运色数组
+        inMsgs = cleanMessages(parsed);
+        inCols = cleanColors(parsed);
+      } else if (parsed && typeof parsed === 'object') {
+        if (parsed.messages || parsed.colors || parsed.library) {
+          inMsgs = cleanMessages(parsed.messages);
+          inCols = cleanColors(parsed.colors);
+          inLib = cleanLibrary(parsed.library);
+        } else {
+          inLib = cleanLibrary(parsed);   // 旧版：单独的随机内容备份
+        }
+      }
+      const libTotal = inLib ? LIB_CATS.reduce((n, c) => n + inLib[c.key].length, 0) : 0;
+      if (!inMsgs.length && !inCols.length && !libTotal) throw new Error('没有可导入的内容');
+
+      const replace = confirm(`在备份文件中找到：${inMsgs.length} 条寄语、${inCols.length} 个幸运色、${libTotal} 条随机内容。\n\n点"确定"将替换对应部分的现有内容（备份里没有的部分保持不变），点"取消"将追加到现有内容后面。`);
+      if (inMsgs.length) messages = replace ? inMsgs : messages.concat(inMsgs);
+      if (inCols.length) colors = replace ? inCols : colors.concat(inCols);
+      if (libTotal) {
+        LIB_CATS.forEach(c => {
+          if (replace) {
+            if (inLib[c.key].length) library[c.key] = inLib[c.key];
+          } else {
+            library[c.key] = (library[c.key] || []).concat(inLib[c.key]);
+          }
+        });
+      }
+      editingLibId = null;
+      renderMessageEditor();
+      renderColorEditor();
+      renderLibrary();
+      await saveMessages();
+      await saveColors();
+      saveLibrary();
+      statusTarget.textContent = `已导入：${inMsgs.length} 条寄语、${inCols.length} 个幸运色、${libTotal} 条随机内容`;
+    } catch (err) {
+      console.error(err);
+      statusTarget.textContent = '导入失败，请确认文件是本应用导出的 JSON 备份';
+    }
   }
 
   async function init() {
@@ -2369,17 +2362,17 @@
     if (e.key === 'Enter') { e.preventDefault(); addColor(); }
   });
 
-  exportMsgBtn.addEventListener('click', exportMessages);
+  exportMsgBtn.addEventListener('click', exportAll);
   importMsgBtn.addEventListener('click', () => importMsgFile.click());
   importMsgFile.addEventListener('change', () => {
-    if (importMsgFile.files[0]) importMessagesFromFile(importMsgFile.files[0]);
+    if (importMsgFile.files[0]) importAllFromFile(importMsgFile.files[0], statusEl);
     importMsgFile.value = '';
   });
 
-  exportColorBtn.addEventListener('click', exportColors);
+  exportColorBtn.addEventListener('click', exportAll);
   importColorBtn.addEventListener('click', () => importColorFile.click());
   importColorFile.addEventListener('change', () => {
-    if (importColorFile.files[0]) importColorsFromFile(importColorFile.files[0]);
+    if (importColorFile.files[0]) importAllFromFile(importColorFile.files[0], colorStatusEl);
     importColorFile.value = '';
   });
 
@@ -2398,10 +2391,10 @@
   document.getElementById('backFromLibrary').addEventListener('click', () => { editingLibId = null; enterMain(); });
 
   libAddBtn.addEventListener('click', addLibItem);
-  exportLibBtn.addEventListener('click', exportLibrary);
+  exportLibBtn.addEventListener('click', exportAll);
   importLibBtn.addEventListener('click', () => importLibFile.click());
   importLibFile.addEventListener('change', () => {
-    if (importLibFile.files[0]) importLibraryFromFile(importLibFile.files[0]);
+    if (importLibFile.files[0]) importAllFromFile(importLibFile.files[0], libStatus);
     importLibFile.value = '';
   });
   resetLibBtn.addEventListener('click', resetLibrary);
