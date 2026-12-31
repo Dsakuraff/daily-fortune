@@ -397,6 +397,14 @@
   }
 
   .color-add-row { align-items: center; }
+  .hex-preview {
+    flex-shrink: 0;
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    border: 1px dashed rgba(30,43,79,0.3);
+    background: #ffffff;
+  }
+  .hex-input { width: 110px; flex: 0 0 110px; font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.04em; }
 
   .color-input {
     -webkit-appearance: none;
@@ -1016,7 +1024,8 @@
 
       <div class="add-form">
         <div class="add-row color-add-row">
-          <input type="color" class="color-input" id="newColorHex" value="#FFB627">
+          <span class="hex-preview" id="hexPreview"></span>
+          <input type="text" class="add-input hex-input" id="newColorHex" placeholder="#E3A857" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false">
           <input type="text" class="add-input" id="newColorName" placeholder="颜色名称……">
         </div>
         <button class="add-btn" id="addColorBtn">添加</button>
@@ -2086,12 +2095,31 @@
     }
   }
 
+  // 接受 #E3A857 / E3A857 / #e3a (三位简写)
+  function normalizeHex(v) {
+    let t = v.trim().replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(t)) t = t.split('').map(ch => ch + ch).join('');
+    return /^[0-9a-fA-F]{6}$/.test(t) ? '#' + t.toUpperCase() : null;
+  }
+  const hexPreview = document.getElementById('hexPreview');
+  newColorHex.addEventListener('input', () => {
+    hexPreview.style.background = normalizeHex(newColorHex.value) || '#ffffff';
+  });
+
   async function addColor() {
-    const hex = newColorHex.value;
+    const hex = normalizeHex(newColorHex.value);
     const name = newColorName.value.trim();
-    if (!name) return;
+    if (!hex) {
+      colorStatusEl.textContent = '请输入正确的色号，例如 #E3A857';
+      newColorHex.focus();
+      return;
+    }
+    colorStatusEl.textContent = '';
+    if (!name) { newColorName.focus(); return; }
     colors.push({ id: uid(), name, hex });
     newColorName.value = '';
+    newColorHex.value = '';
+    hexPreview.style.background = '#ffffff';
     renderColorEditor();
     await saveColors();
   }
